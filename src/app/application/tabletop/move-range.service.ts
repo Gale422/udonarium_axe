@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ObjectChangeService } from '@axe/application/sync/object-change.service';
 import { EngagementZoneService } from '@axe/application/tabletop/engagement-zone.service';
+import { RoomMoveCellsService } from '@axe/application/tabletop/room-move-cells.service';
 import { RoomRulesService } from '@axe/application/tabletop/room-rules.service';
 import { StandingGroundService } from '@axe/application/tabletop/standing-ground.service';
 import { VisionService } from '@axe/application/tabletop/vision.service';
@@ -27,7 +28,7 @@ import { moveBlockMapOn } from '@axe/domain/tabletop/move/move-block-map';
 import { exactMoveCellsOf } from '@axe/domain/tabletop/move/move-cells';
 import { moveCostCells } from '@axe/domain/tabletop/move/move-cost-cells';
 import { isSquareGrid, moveGridOf, spanOf, squareSpanOf } from '@axe/domain/tabletop/move/move-grid';
-import { cellsByKind, moveKindNamed } from '@axe/domain/tabletop/move/move-kind';
+import { moveKindNamed } from '@axe/domain/tabletop/move/move-kind';
 import { pieceCellOf, pieceWidthPx } from '@axe/domain/tabletop/move/piece-on-grid';
 import {
   buildReach,
@@ -76,6 +77,7 @@ export class MoveRangeService {
   private readonly selection = inject(SelectionSignalService);
   private readonly objectChange = inject(ObjectChangeService);
   private readonly zones = inject(EngagementZoneService);
+  private readonly roomMoveCells = inject(RoomMoveCellsService);
 
   private readonly held = signal<MoveRangeView | null>(null);
 
@@ -274,7 +276,8 @@ export class MoveRangeService {
     const opened = this.opening(character);
     const kind = opened ? this.zones.kindFor(character, kindName) : null;
     if (!opened || kind === null) return false;
-    return cellsByKind(moveKindNamed(this.zones.moveKinds(), kind), opened.walk, metresPerCell(opened.rules)) >= 1;
+    const moveKind = moveKindNamed(this.zones.moveKinds(), kind);
+    return this.roomMoveCells.cellsByKind(moveKind, opened.walk, metresPerCell(opened.rules)) >= 1;
   }
 
   /**
@@ -529,7 +532,7 @@ export class MoveRangeService {
     perfCounters.bump(PERF_MOVE_REACH_BUILD);
     const { table, rules } = opened;
     const kind = moveKindNamed(this.zones.moveKinds(), kindName);
-    const walk = cellsByKind(kind, opened.walk, metresPerCell(rules));
+    const walk = this.roomMoveCells.cellsByKind(kind, opened.walk, metresPerCell(rules));
     if (walk < 1) return null;
 
     const grid = moveGridOf(table);

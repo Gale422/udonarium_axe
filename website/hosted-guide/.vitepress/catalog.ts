@@ -36,4 +36,10 @@ export const FORK_PAGES: readonly ForkPage[] = [
     link: `${FORK_PAGES_PATH}resource-change-effect`,
     changes: '/manual/character#ダメージと回復の演出',
   },
+  {
+    group: '移動と戦闘',
+    text: 'マス数の端数',
+    link: `${FORK_PAGES_PATH}move-cell-rounding`,
+    changes: '/manual/move-range#移動の種類を選ぶ',
+  },
 ];

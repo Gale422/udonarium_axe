@@ -3717,6 +3717,13 @@
         "metre": "Metres",
         "foot": "Feet"
       },
+      "moveCellRounding": {
+        "label": "Part cells",
+        "floor": "Round down",
+        "ceil": "Round up",
+        "round": "Round to nearest",
+        "hint": "How a part cell left once a kind of move's factor and cap are applied is counted. Rounding up or to the nearest can take a piece past the cap. Moves drawn as straight legs and how far a piece steps in are not rounded."
+      },
       "zocMode": "Zone of control",
       "zocMode_none": "None",
       "zocMode_stop": "Halt (the walk ends on entering)",

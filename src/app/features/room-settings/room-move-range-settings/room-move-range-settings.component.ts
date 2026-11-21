@@ -5,6 +5,7 @@ import { DIAGONAL_MOVES } from '@axe/domain/tabletop/move/diagonal-move';
 import { MOVE_UNITS } from '@axe/domain/tabletop/move/move-units';
 import { PIECE_PASSAGE_MODES, PiecePassageMode } from '@axe/domain/tabletop/move/piece-passage';
 import { isGroupAnswered, RoomRuleGroup } from '@axe/domain/tabletop/room-rules';
+import { RoomMoveCellRoundingComponent } from '@axe/features/room-settings/room-move-cell-rounding/room-move-cell-rounding.component';
 import { RoomSettingsAccessService, type SettingField } from '@axe/features/room-settings/room-settings-access.service';
 import { TranslocoModule } from '@jsverse/transloco';
 
@@ -23,7 +24,7 @@ type PiecePassageSide = 'samePartyPassage' | 'otherPartyPassage' | 'noPartyPassa
   selector: 'room-move-range-settings',
   templateUrl: './room-move-range-settings.component.html',
   host: { class: 'contents' },
-  imports: [FormsModule, TranslocoModule],
+  imports: [FormsModule, RoomMoveCellRoundingComponent, TranslocoModule],
 })
 export class RoomMoveRangeSettingsComponent {
   private readonly access = inject(RoomSettingsAccessService);
