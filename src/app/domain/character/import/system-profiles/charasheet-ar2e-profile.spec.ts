@@ -11,15 +11,15 @@ import {
   isCharasheetAr2eCharacter,
 } from '@axe/domain/character/import/system-profiles/charasheet-ar2e-profile';
 import { evaluateCharacterReferences } from '@axe/domain/chat/chat-palette';
+import { baseCharasheet, charasheetWith } from '@axe/testing/charasheet-ar2e/charasheet-ar2e-fixtures';
 import {
   elementOf,
   findFieldOf,
   paletteLinesOf,
   referenceNamesOf,
   withImportedPiece,
-} from '@axe/testing/ar2e/ar2e-piece';
-import { SheetChange, withoutKeys, withValues } from '@axe/testing/ar2e/sheet-changes';
-import { baseCharasheet, charasheetWith } from '@axe/testing/charasheet-ar2e/charasheet-ar2e-fixtures';
+} from '@axe/testing/sheet-import/imported-piece';
+import { SheetChange, withoutKeys, withValues } from '@axe/testing/sheet-import/sheet-changes';
 import { TEST_PROVIDERS } from '@axe/testing/test-providers';
 import { baseSheet } from '@axe/testing/ytsheet-ar2e/ytsheet-ar2e-fixtures';
 

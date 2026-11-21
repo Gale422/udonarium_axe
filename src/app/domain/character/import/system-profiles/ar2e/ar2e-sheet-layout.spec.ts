@@ -6,7 +6,7 @@ import {
   skillDescriptionOf,
 } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-sheet-layout';
 import { placeSkills } from '@axe/domain/character/import/system-profiles/ar2e/reference-names';
-import { SheetChange, withoutKeys } from '@axe/testing/ar2e/sheet-changes';
+import { SheetChange, withoutKeys } from '@axe/testing/sheet-import/sheet-changes';
 import { ar2eCharacterOf, sheetWith, withRows, withSkills } from '@axe/testing/ytsheet-ar2e/ytsheet-ar2e-fixtures';
 
 /**

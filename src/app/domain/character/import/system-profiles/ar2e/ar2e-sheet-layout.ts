@@ -4,9 +4,10 @@
  * アリアンロッド2E のキャラクターとスキルの置き場から、コマの見出し・項目・設定を、取り込みの中間の形で並べる。
  * パレットと、サイトの項目名は持たない。
  */
-import { skillMark } from '@axe/domain/character/import/axe-notation';
+import { markedName } from '@axe/domain/character/import/axe-notation';
 import { ImportedField, ImportedGroup, ImportedSection } from '@axe/domain/character/import/imported-character';
 import { ImportedFieldSettings } from '@axe/domain/character/import/imported-character-extension';
+import { noteFieldOf, numberFieldOf, resourceFieldOf, textFieldOf } from '@axe/domain/character/import/imported-fields';
 import { AR2E_ABILITIES, AR2E_CHECKS } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
 import { Ar2eCharacter, Ar2eSkill } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-character';
 import {
@@ -196,7 +197,7 @@ export function skillDescriptionOf(skill: Ar2eSkill): string {
   const item = (label: string, text: string) => (text === '' ? '' : `[${label}:${text}]`);
   const cost = COST_SHOWN_AS_NONE.has(skill.cost) ? NO_COST : skill.cost;
   return [
-    skillMark(skill.name) + item('取得元', skill.source) + item('分類', skill.category),
+    markedName(skill.name) + item('取得元', skill.source) + item('分類', skill.category),
     item('SL', skill.level) + item('タイミング', skill.timing) + item('判定', skill.check),
     item('対象', skill.target) + item('射程', skill.range),
     `[コスト:${cost}]` + item('使用条件', skill.requirement),
@@ -333,7 +334,7 @@ function named(label: string): FieldName {
  * @returns 数値の項目。値がないときは空
  */
 function numberField(name: FieldName, value: number | null, kind: 'number' | 'dice' = 'number'): ImportedField {
-  return withSettings({ label: name.label, value: value ?? '', kind: 'number' }, settingsOf(kind, name));
+  return numberFieldOf(name.label, value, settingsOf(kind, name));
 }
 
 /**
@@ -355,7 +356,7 @@ function diceField(name: FieldName, value: number | null): ImportedField {
  * @returns テキストの項目
  */
 function textField(name: FieldName, text: string): ImportedField {
-  return withSettings({ label: name.label, value: text, kind: 'text' }, settingsOf('text', name));
+  return textFieldOf(name.label, text, settingsOf('text', name));
 }
 
 /**
@@ -366,7 +367,7 @@ function textField(name: FieldName, text: string): ImportedField {
  * @returns 長文の項目
  */
 function noteField(name: FieldName, value: string): ImportedField {
-  return withSettings({ label: name.label, value, kind: 'note' }, settingsOf('note', name));
+  return noteFieldOf(name.label, value, settingsOf('note', name));
 }
 
 /**
@@ -377,10 +378,7 @@ function noteField(name: FieldName, value: string): ImportedField {
  * @returns リソースの項目。値がないときは、現在値と最大値を空にする
  */
 function resourceField(name: FieldName, amount: number | null): ImportedField {
-  return withSettings(
-    { label: name.label, value: amount ?? '', kind: 'number', resource: { max: amount } },
-    settingsOf('resource', name)
-  );
+  return resourceFieldOf(name.label, amount, amount, settingsOf('resource', name));
 }
 
 /**
@@ -393,15 +391,4 @@ function resourceField(name: FieldName, amount: number | null): ImportedField {
 function settingsOf(kind: FieldKind, name: FieldName): ImportedFieldSettings | undefined {
   const byKind = KIND_SETTINGS[kind];
   return byKind || name.individual ? { ...byKind, ...name.individual } : undefined;
-}
-
-/**
- * 項目に設定を付ける。設定がないときは、設定の項目そのものを作らない。
- *
- * @param field 項目
- * @param settings 項目の設定
- * @returns 設定を付けた項目。設定がないときは、渡した項目
- */
-function withSettings(field: ImportedField, settings: ImportedFieldSettings | undefined): ImportedField {
-  return settings ? { ...field, settings } : field;
 }

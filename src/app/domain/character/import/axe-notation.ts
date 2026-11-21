@@ -85,13 +85,13 @@ export function resourceCommand(name: string, change: string): string {
 }
 
 /**
- * スキルや武器の名前を `≪名前≫` で囲む。
+ * 名前を `≪名前≫` で囲む。
  *
  * @param name 名前（書かれたまま）
  * @returns 囲んだ名前
  */
-export function skillMark(name: string): string {
-  // アリアンロッド2E の《》に見た目が近く、アックスの演出の印《》とぶつからない ≪≫ を使う
+export function markedName(name: string): string {
+  // 《》で囲むと、同じ名前の演出がアックスで出るので、演出の印とぶつからない ≪≫ を使う
   return `≪${name}≫`;
 }
 

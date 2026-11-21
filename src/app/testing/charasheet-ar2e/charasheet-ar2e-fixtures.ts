@@ -8,7 +8,7 @@
 import { CharasheetRecord } from '@axe/domain/character/import/charasheet-record';
 import { Ar2eCharacter } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-character';
 import { readCharasheetAr2eCharacter } from '@axe/domain/character/import/system-profiles/charasheet-ar2e/charasheet-ar2e-reader';
-import { SheetChange, SheetData, sheetFrom } from '@axe/testing/ar2e/sheet-changes';
+import { SheetChange, SheetData, sheetFrom } from '@axe/testing/sheet-import/sheet-changes';
 
 /** スキルの表の列の並び */
 const SKILL_COLUMNS = ['name', 'lv', 'timing', 'hantei', 'taisho', 'range', 'cost', 'page', 'memo', 'shozoku'] as const;

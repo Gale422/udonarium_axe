@@ -7,7 +7,7 @@
 import { Ar2eCharacter } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-character';
 import { readYtsheetAr2eCharacter } from '@axe/domain/character/import/system-profiles/ytsheet-ar2e/ytsheet-ar2e-reader';
 import { YtsheetRecord } from '@axe/domain/character/import/ytsheet-record';
-import { SheetChange, SheetData, sheetFrom, withoutKeys, withValues } from '@axe/testing/ar2e/sheet-changes';
+import { SheetChange, SheetData, sheetFrom, withoutKeys, withValues } from '@axe/testing/sheet-import/sheet-changes';
 
 /** 能力値の記号と、基本値・能力値・判定のダイス数・判定の固定値 */
 const ABILITY_VALUES: readonly (readonly [string, number, number, number, number])[] = [

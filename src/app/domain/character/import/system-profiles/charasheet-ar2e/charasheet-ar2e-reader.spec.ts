@@ -7,7 +7,6 @@ import {
   Ar2eSpecialCheckId,
 } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
 import { Ar2eCharacter } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-character';
-import { SheetChange, withoutKeys, withValues } from '@axe/testing/ar2e/sheet-changes';
 import {
   charasheetAr2eCharacterOf,
   charasheetWith,
@@ -18,6 +17,7 @@ import {
   withSkillTable,
   withTable,
 } from '@axe/testing/charasheet-ar2e/charasheet-ar2e-fixtures';
+import { SheetChange, withoutKeys, withValues } from '@axe/testing/sheet-import/sheet-changes';
 
 /**
  * 架空のシートを変え、アリアンロッド2E のキャラクターに読む。

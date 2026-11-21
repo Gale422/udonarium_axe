@@ -18,15 +18,15 @@ import {
   filledLineOf,
   findElementOf,
   findFieldOf,
-  importAr2ePiece,
-  loadArianrhod,
+  importSheetPiece,
+  loadGameSystem,
   paletteLinesOf,
   referenceNamesOf,
   sendLine,
   withFixedDice,
   withImportedPiece,
-} from '@axe/testing/ar2e/ar2e-piece';
-import { SheetChange, withoutKeys, withValues } from '@axe/testing/ar2e/sheet-changes';
+} from '@axe/testing/sheet-import/imported-piece';
+import { SheetChange, withoutKeys, withValues } from '@axe/testing/sheet-import/sheet-changes';
 import { TEST_PROVIDERS } from '@axe/testing/test-providers';
 import { baseSheet, sheetWith, withRows, withSkills } from '@axe/testing/ytsheet-ar2e/ytsheet-ar2e-fixtures';
 import GameSystemClass from 'bcdice/lib/game_system';
@@ -115,7 +115,7 @@ describe('取り込みの対象（仕様書「取り込みの対象」「ゆと�
 
 describe('取り込んだコマの欄と欄の設定（仕様書「コマのダイスボット」「取り込んだコマの欄」「欄の項目の設定」「欄の設定の書き方」）', () => {
   let piece: GameCharacter;
-  beforeEach(() => (piece = importAr2ePiece(baseSheet())));
+  beforeEach(() => (piece = importSheetPiece(baseSheet())));
   afterEach(() => piece.destroy());
 
   it('コマの名前、チャットの色、ダイスボット', () => {
@@ -291,8 +291,8 @@ describe('パレットのリソース操作（仕様書「受動判定の見出�
   let piece: GameCharacter;
   let system: GameSystemClass;
   beforeEach(async () => {
-    piece = importAr2ePiece(baseSheet());
-    system = withFixedDice(await loadArianrhod(), [3]);
+    piece = importSheetPiece(baseSheet());
+    system = withFixedDice(await loadGameSystem('Arianrhod'), [3]);
   });
   afterEach(() => piece.destroy());
 
@@ -411,7 +411,7 @@ describe('パレットのリソース操作（仕様書「受動判定の見出�
   });
 
   it('ポーション: 6 が 2 つ出ても合計を読み、最大値を超えない（L）', async () => {
-    const sixes = withFixedDice(await loadArianrhod(), [6]);
+    const sixes = withFixedDice(await loadGameSystem('Arianrhod'), [6]);
     setCurrent(piece, 'HP', 30);
     await sendLine(piece, lineStartingWith(piece, ':HP+2D6LZ'), sixes);
     expect(currentOf(piece, 'HP')).toBe(42);
@@ -448,8 +448,8 @@ describe('パレットのバフ（仕様書「バッドステータスの行」�
   let piece: GameCharacter;
   let system: GameSystemClass;
   beforeEach(async () => {
-    piece = importAr2ePiece(baseSheet());
-    system = withFixedDice(await loadArianrhod(), [3]);
+    piece = importSheetPiece(baseSheet());
+    system = withFixedDice(await loadGameSystem('Arianrhod'), [3]);
   });
   afterEach(() => piece.destroy());
 
@@ -592,8 +592,8 @@ describe('パレットのダイス（仕様書「判定の見出しのかたま�
   /** 目がどれも 3 のダイス */
   let threes: GameSystemClass;
   beforeEach(async () => {
-    piece = importAr2ePiece(baseSheet());
-    threes = withFixedDice(await loadArianrhod(), [3]);
+    piece = importSheetPiece(baseSheet());
+    threes = withFixedDice(await loadGameSystem('Arianrhod'), [3]);
   });
   afterEach(() => piece.destroy());
 
@@ -617,7 +617,7 @@ describe('パレットのダイス（仕様書「判定の見出しのかたま�
   });
 
   it('命中判定は >? で振られ、6 が 2 つでクリティカルになる', async () => {
-    const system = withFixedDice(await loadArianrhod(), [6]);
+    const system = withFixedDice(await loadGameSystem('Arianrhod'), [6]);
     const { roll } = await sendLine(piece, lineStartingWith(piece, '{命中ダイス}D6+{右手命中}>?'), system);
     expect(roll).toBe('Arianrhod : (2D6+5>?)\n→ 12[6,6]+5\n→ 17\n→ クリティカル(+2D6)');
   });

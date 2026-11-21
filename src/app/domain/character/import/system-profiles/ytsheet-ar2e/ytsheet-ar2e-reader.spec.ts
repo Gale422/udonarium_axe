@@ -7,7 +7,7 @@ import {
   Ar2eCheckId,
 } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
 import { Ar2eCharacter } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-character';
-import { SheetChange, withoutKeys, withValues } from '@axe/testing/ar2e/sheet-changes';
+import { SheetChange, withoutKeys, withValues } from '@axe/testing/sheet-import/sheet-changes';
 import {
   ar2eCharacterOf,
   DAGGER,

@@ -1,9 +1,9 @@
 /**
- * アリアンロッド2E のキャラクターの取り込みのテストの下準備。
+ * シートの取り込みのテストの下準備。
  *
  * 本物の処理を呼んで確かめるための部品。取り込みから組み立てまで通してコマを作り、パレットの行を、
  * パレットの画面が送るのと同じ入口で送って、ダイスボットに処理させる。
- * ダイスは、本物のダイスの仕組みのアリアンロッドを、目を固定して振る。
+ * ダイスは、本物のダイスの仕組みを、目を固定して振る。
  */
 import { TestBed } from '@angular/core/testing';
 import { CharacterMacroService } from '@axe/application/chat/character-macro.service';
@@ -20,7 +20,7 @@ import { findReferencedElement } from '@axe/domain/data/element-reference';
 import BCDiceLoader from '@axe/domain/dice/bcdice/bcdice-loader';
 import { DiceBot } from '@axe/domain/dice/dice-bot';
 import { PeerCursor } from '@axe/domain/peer/peer-cursor';
-import { SheetData } from '@axe/testing/ar2e/sheet-changes';
+import { SheetData } from '@axe/testing/sheet-import/sheet-changes';
 import GameSystemClass from 'bcdice/lib/game_system';
 import { vi } from 'vitest';
 
@@ -36,7 +36,7 @@ const SETTLE_TURNS = 20;
  * @returns 組み立てたコマ（画像なし）
  * @throws {Error} 形式の見分けで、取り込めるデータと見分けられなかったとき
  */
-export function importAr2ePiece(sheet: SheetData): GameCharacter {
+export function importSheetPiece(sheet: SheetData): GameCharacter {
   const imported = parseImportedCharacterJson(sheet);
   if (!imported) throw new Error('取り込めなかった');
   return ImportedCharacterFactory.create(imported, '');
@@ -52,7 +52,7 @@ export function importAr2ePiece(sheet: SheetData): GameCharacter {
  * @throws {Error} 形式の見分けで、取り込めるデータと見分けられなかったとき。渡した処理が投げた例外も、そのまま投げる
  */
 export function withImportedPiece<T>(sheet: SheetData, use: (piece: GameCharacter) => T): T {
-  const piece = importAr2ePiece(sheet);
+  const piece = importSheetPiece(sheet);
   let result: T;
   try {
     result = use(piece);
@@ -150,22 +150,27 @@ export function filledLineOf(piece: GameCharacter, line: string): string {
   return piece.chatPalette!.evaluateWithAttachments(typed, piece.rootDataElement ?? undefined).text;
 }
 
-let arianrhod: Promise<GameSystemClass> | null = null;
+/** 読み込んだダイスの仕組み（ゲームの識別子ごと） */
+const loadedGameSystems = new Map<string, Promise<GameSystemClass>>();
 
 /**
- * 本物のダイスの仕組みのアリアンロッドを、1 度だけ読み込む。
+ * 本物のダイスの仕組みを、ゲームの識別子ごとに 1 度だけ読み込む。
  * 読み込みに失敗したときは覚えておかず、次に呼ばれたときに読み直す。
  *
+ * @param id BCDice のゲームの識別子（例: `Arianrhod`）
  * @returns 読み込んだダイスの仕組み
  * @throws {Error} 読み込みに失敗したとき（返す Promise が、その失敗で終わる）
  */
-export function loadArianrhod(): Promise<GameSystemClass> {
-  arianrhod ??= new BCDiceLoader().dynamicLoad('Arianrhod').catch((error: unknown) => {
+export function loadGameSystem(id: string): Promise<GameSystemClass> {
+  const loaded = loadedGameSystems.get(id);
+  if (loaded) return loaded;
+  const loading = new BCDiceLoader().dynamicLoad(id).catch((error: unknown) => {
     // テストはファイルをまたいで同じ状態を使い回すので、1 度の失敗を覚えると、後のテストがすべて同じ失敗で落ちる
-    arianrhod = null;
+    loadedGameSystems.delete(id);
     throw error;
   });
-  return arianrhod;
+  loadedGameSystems.set(id, loading);
+  return loading;
 }
 
 /**

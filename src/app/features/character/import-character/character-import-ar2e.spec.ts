@@ -6,9 +6,9 @@ import { TestBed } from '@angular/core/testing';
 import { CharacterImportService } from '@axe/application/character/character-import.service';
 import { GameCharacter } from '@axe/domain/character/game-character';
 import { collectDataElements } from '@axe/domain/data/data-element-tree';
-import { importAr2ePiece } from '@axe/testing/ar2e/ar2e-piece';
-import { SheetData } from '@axe/testing/ar2e/sheet-changes';
 import { baseCharasheet } from '@axe/testing/charasheet-ar2e/charasheet-ar2e-fixtures';
+import { importSheetPiece } from '@axe/testing/sheet-import/imported-piece';
+import { SheetData } from '@axe/testing/sheet-import/sheet-changes';
 import { TEST_PROVIDERS } from '@axe/testing/test-providers';
 import { baseSheet } from '@axe/testing/ytsheet-ar2e/ytsheet-ar2e-fixtures';
 
@@ -91,7 +91,7 @@ describe.each(SITES)('取り込みの対象（仕様書「$heading」）', (site
    * @returns 作ったコマ
    */
   function expectedPiece(): GameCharacter {
-    const piece = importAr2ePiece(site.base());
+    const piece = importSheetPiece(site.base());
     made.push(piece);
     return piece;
   }

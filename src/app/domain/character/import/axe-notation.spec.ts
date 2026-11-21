@@ -3,6 +3,7 @@
 import {
   damageOverTimeDebuffCommand,
   debuffCommand,
+  markedName,
   maxPathReferenceTo,
   paletteHeadingLine,
   pathReferenceTo,
@@ -10,7 +11,6 @@ import {
   referenceTo,
   removeBuffCommand,
   resourceCommand,
-  skillMark,
   TARGET_NUMBER,
 } from '@axe/domain/character/import/axe-notation';
 import { readReferenceName } from '@axe/domain/chat/chat-reference';
@@ -71,7 +71,7 @@ describe('アックスのパレットの書き方（仕様書「取り込んだ�
   });
 
   it('名前の囲みは ≪≫', () => {
-    expect(skillMark('ヒール')).toBe('≪ヒール≫');
+    expect(markedName('ヒール')).toBe('≪ヒール≫');
   });
 
   it('バッドステータスのバフは、効果を空にし、デバフの区分を付ける', () => {

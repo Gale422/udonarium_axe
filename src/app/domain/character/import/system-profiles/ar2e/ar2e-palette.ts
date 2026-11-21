@@ -8,13 +8,13 @@ import {
   AxeBuffEnding,
   damageOverTimeDebuffCommand,
   debuffCommand,
+  markedName,
   maxPathReferenceTo,
   paletteHeadingLine,
   pathReferenceTo,
   referenceTo,
   removeBuffCommand,
   resourceCommand,
-  skillMark,
   TARGET_NUMBER,
 } from '@axe/domain/character/import/axe-notation';
 import {
@@ -338,7 +338,7 @@ function activeBlock(attacks: AttackPlan): PaletteBlock {
  * @returns 武器の名前と手の書き方
  */
 function weaponMarksOf(line: AttackLine): string {
-  return line.weapons.map((weapon) => skillMark(weapon)).join('') + HAND_MARKS[line.hand];
+  return line.weapons.map((weapon) => markedName(weapon)).join('') + HAND_MARKS[line.hand];
 }
 
 /**
@@ -392,7 +392,7 @@ const NO_ROLL: readonly SkillRoll[] = [{ roll: '', hand: '' }];
  * @returns スキルの使う行
  */
 function useLines(skill: Ar2eSkill, attacks: AttackPlan): string[] {
-  const name = skillMark(skill.name);
+  const name = markedName(skill.name);
   const cost = skill.costPoints != null && skill.costPoints >= 1 ? resourceCommand(N.mp, `-${skill.costPoints}`) : '';
   return skillRollsOf(skill, attacks)
     .filter((roll) => roll.roll !== '' || cost !== '')
