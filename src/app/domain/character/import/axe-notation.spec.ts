@@ -1,20 +1,26 @@
 // アックスの書き方の単体テスト。
 // 参照で読める名前と、参照や操作の行の形を確かめる。
 import {
+  atOrBelowFormula,
   damageOverTimeDebuffCommand,
   debuffCommand,
+  distinctPathNamesOf,
   markedName,
   maxPathReferenceTo,
   paletteHeadingLine,
+  paletteVariableLine,
   pathReferenceTo,
   referableNameOf,
   referenceTo,
   removeBuffCommand,
   resourceCommand,
+  singleLineTextOf,
   TARGET_NUMBER,
 } from '@axe/domain/character/import/axe-notation';
+import { paletteVariableSite } from '@axe/domain/chat/chat-palette';
 import { readReferenceName } from '@axe/domain/chat/chat-reference';
 import { DataElement } from '@axe/domain/data/data-element';
+import { evalCalcFormula } from '@axe/domain/data/data-element-calc';
 
 describe('アックスの参照で読める名前（仕様書「シートのデータから作る名前」）', () => {
   it('全角の英数字と記号を半角にする', () => {
@@ -79,5 +85,89 @@ describe('アックスのパレットの書き方（仕様書「取り込んだ�
     expect(debuffCommand('縛鎖', 'lasting')).toBe('&縛鎖//none/デバフ');
     expect(damageOverTimeDebuffCommand('毒', 'HP', '-(n*5)')).toBe('&!毒/:HP/+/0~-(n*5)/none/発生:ラウンド終了/デバフ');
     expect(removeBuffCommand('毒')).toBe('&毒-');
+  });
+});
+
+describe('アックスのパレットの変数の行（仕様書「サタスペの変数の見出しのかたまり」）', () => {
+  it('//名前=値 の形で、アックスのパレットが、その名前と値の変数として読む', () => {
+    const line = paletteVariableLine('重傷', '-{肉体重傷}-{精神重傷}');
+    expect(line).toBe('//重傷=-{肉体重傷}-{精神重傷}');
+    expect(paletteVariableSite(line)).toMatchObject({ name: '重傷', value: '-{肉体重傷}-{精神重傷}' });
+  });
+});
+
+describe('アックスの計算の欄の「境以下なら 1」の式（仕様書「サタスペの重傷の計算の欄」）', () => {
+  it('式の形', () => {
+    expect(atOrBelowFormula('肉体点', 5)).toBe('min(1,max(0,6-肉体点))');
+  });
+
+  it.each([
+    [10, 0],
+    [7, 0],
+    [6, 0],
+    [5, 1],
+    [4, 1],
+    [1, 1],
+    [0, 1],
+    [-1, 1],
+  ])('アックスの計算の欄で、値 %i なら %i になる（境の両側と、0 より下）', (value, expected) => {
+    expect(evalCalcFormula(atOrBelowFormula('肉体点', 5), { 肉体点: value })).toBe(expected);
+  });
+});
+
+describe('パレットの 1 行に書ける文字（仕様書「サタスペのコマに載せる文字」）', () => {
+  it.each([
+    ['85式狙撃歩槍\n(SVD)', '85式狙撃歩槍 (SVD)'],
+    ['a\r\nb', 'a b'],
+    ['a\rb', 'a b'],
+    ['a\n\nb', 'a  b'],
+    ['\n', ' '],
+    ['改行なし　全角の空白', '改行なし　全角の空白'],
+  ])('%j を %j にする（改行を 1 つずつ半角の空白にし、ほかは直さない）', (text, expected) => {
+    expect(singleLineTextOf(text)).toBe(expected);
+  });
+});
+
+/**
+ * 見出しをたどる参照の中身を作る。
+ *
+ * @param names 名前の並び
+ * @returns 参照の中身（`{}` の中の文字）
+ */
+const pathOfReference = (names: readonly string[]): string => pathReferenceTo(names).slice(1, -1);
+
+describe('見出しをたどる参照で 1 つずつ読める名前の並び（仕様書「サタスペのシートのデータから作る見出しの名前」）', () => {
+  it.each([
+    ['名前がない', [], []],
+    ['重ならない名前は、そのまま', ['拳銃', 'バット'], ['拳銃', 'バット']],
+    ['前の名前と同じ名前に、(2) を付ける', ['トカレフ', 'トカレフ'], ['トカレフ', 'トカレフ(2)']],
+    ['3 つ目には (3) を付ける', ['トカレフ', 'トカレフ', 'トカレフ'], ['トカレフ', 'トカレフ(2)', 'トカレフ(3)']],
+    ['間にほかの名前があっても、同じ名前に番号を付ける', ['A', 'B', 'A'], ['A', 'B', 'A(2)']],
+    ['前後の空白だけが違う名前は同じとみなし、空白を除いた名前に番号を付ける', ['A', ' A　'], ['A', 'A(2)']],
+    ['付ける名前がほかの名前と重なるなら、次の番号にする', ['A', 'A', 'A(2)'], ['A', 'A(3)', 'A(2)']],
+    ['後ろに並ぶ名前とも重ならない番号にする', ['A', 'A(2)', 'A'], ['A', 'A(2)', 'A(3)']],
+    ['空の名前と空白だけの名前は、重なっても直さない', ['', '', ' '], ['', '', ' ']],
+  ])('%s', (_case, names, expected) => {
+    expect(distinctPathNamesOf(names)).toEqual(expected);
+  });
+
+  it('作った名前の見出しは、空の名前のほかは、アックスの見出しをたどる参照で 1 つずつ読める', () => {
+    const names = distinctPathNamesOf(['A', 'A', 'A(2)', ' A', 'A(3)', '', '', 'A(2)']);
+    const root = DataElement.create('detail');
+    const section = DataElement.create('武器');
+    root.appendChild(section);
+    const cells = names.map((name) => {
+      const row = DataElement.create(name);
+      const cell = DataElement.create('命中', name);
+      section.appendChild(row);
+      row.appendChild(cell);
+      return cell;
+    });
+    names.forEach((name, index) => {
+      if (name.trim() === '') return;
+      expect(DataElement.findElementByReference(root, pathOfReference(['武器', name, '命中'])), name).toBe(
+        cells[index]
+      );
+    });
   });
 });

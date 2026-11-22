@@ -43,7 +43,7 @@ function layoutOf(imported: ImportedCharacter) {
         label: field.label,
         kind: field.kind,
         settings: field.settings,
-        resource: field.resource != null,
+        resource: field.extendedType?.kind === 'resource',
       })),
     })),
   }));

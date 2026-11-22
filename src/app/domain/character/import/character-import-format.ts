@@ -4,6 +4,10 @@ import { isCharasheetCharacter } from '@axe/domain/character/import/charasheet-c
 import { ImportedCharacter } from '@axe/domain/character/import/imported-character';
 import { parseAppspotCharacterForSystem } from '@axe/domain/character/import/system-profiles/appspot-profiles';
 import {
+  buildAppspotSatasupeCharacter,
+  isAppspotSatasupeCharacter,
+} from '@axe/domain/character/import/system-profiles/appspot-satasupe-profile';
+import {
   buildCharasheetAr2eCharacter,
   isCharasheetAr2eCharacter,
 } from '@axe/domain/character/import/system-profiles/charasheet-ar2e-profile';
@@ -30,6 +34,7 @@ export function parseImportedCharacterJson(json: unknown, systemHint?: string): 
   if (isCcfoliaCharacter(json)) return parseCcfoliaCharacter(json);
   if (isCharasheetAr2eCharacter(json)) return buildCharasheetAr2eCharacter(json);
   if (isCharasheetCharacter(json)) return parseCharasheetCharacterForSystem(json);
+  if (isAppspotSatasupeCharacter(json)) return buildAppspotSatasupeCharacter(json);
   if (isAppspotCharacter(json)) return parseAppspotCharacterForSystem(json, systemHint);
   if (isYtsheetAr2eCharacter(json)) return buildYtsheetAr2eCharacter(json);
   if (isYtsheetSw25Character(json)) return buildYtsheetSw25Character(json);

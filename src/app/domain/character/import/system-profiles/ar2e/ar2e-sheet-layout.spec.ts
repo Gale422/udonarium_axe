@@ -92,9 +92,21 @@ describe('取り込んだコマの欄', () => {
 describe('リソースの欄と欄の項目の設定（仕様書「リソースの欄」「欄の項目の設定」）', () => {
   it('HP、MP、フェイトは、現在値（項目の値）と最大値に同じ値のリソース。ほかは数値', () => {
     expect(fieldsOf(layout(), 'リソース')).toEqual([
-      { label: 'HP', kind: 'number', value: 60, resource: { max: 60 }, settings: { min: 0, changeEffect: true } },
-      { label: 'MP', kind: 'number', value: 40, resource: { max: 40 }, settings: { min: 0, changeEffect: true } },
-      { label: 'フェイト', kind: 'number', value: 4, resource: { max: 4 }, settings: { min: 0 } },
+      {
+        label: 'HP',
+        kind: 'number',
+        value: 60,
+        extendedType: { kind: 'resource', max: 60 },
+        settings: { min: 0, changeEffect: true },
+      },
+      {
+        label: 'MP',
+        kind: 'number',
+        value: 40,
+        extendedType: { kind: 'resource', max: 40 },
+        settings: { min: 0, changeEffect: true },
+      },
+      { label: 'フェイト', kind: 'number', value: 4, extendedType: { kind: 'resource', max: 4 }, settings: { min: 0 } },
       { label: 'フェイト使用上限', kind: 'number', value: 3, settings: { min: 0 } },
       { label: '行動値', kind: 'number', value: 7 },
       { label: '移動力', kind: 'number', value: 9, settings: { unit: 'm', min: 0 } },

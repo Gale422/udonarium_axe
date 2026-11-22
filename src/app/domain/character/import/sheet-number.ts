@@ -1,9 +1,10 @@
 /**
  * シートの値の読み方。
  *
- * 外のサイトのシートの 1 つの値を、10 進の数として読む。どのサイトの記録も使う。
+ * 外のサイトのシートの 1 つの値を、10 進の数として読む。
  * サイトの項目名は持たない。
  */
+import { toHalfWidth } from '@axe/core/util/string-util';
 
 /** 10 進の数の書き方（符号と小数を含む）。「1e+20」のような書き方は、数として読まない */
 const DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
@@ -19,6 +20,16 @@ export function readSheetNumber(raw: unknown): number | null {
   const text = typeof raw === 'string' ? raw.trim() : null;
   const value = typeof raw === 'number' ? raw : text !== null && DECIMAL.test(text) ? Number(text) : null;
   return value !== null && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * シートの値を、全角の英数字と記号を半角にしてから、10 進の数として読む。文字でない値は、そのまま 10 進の数として読む。
+ *
+ * @param raw シートの値（JSON を読んだもの）
+ * @returns 数。10 進の数として読めないときと、有限の数にならないときは null
+ */
+export function readSheetNumberOfAnyWidth(raw: unknown): number | null {
+  return readSheetNumber(typeof raw === 'string' ? toHalfWidth(raw) : raw);
 }
 
 /**

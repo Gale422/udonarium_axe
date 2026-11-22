@@ -32,6 +32,12 @@ export const FORK_PAGES: readonly ForkPage[] = [
   },
   {
     group: 'キャラクター',
+    text: 'サタスペのキャラクターの取り込み',
+    link: `${FORK_PAGES_PATH}satasupe-import`,
+    changes: '/manual/character-import',
+  },
+  {
+    group: 'キャラクター',
     text: 'リソースの増減の数字',
     link: `${FORK_PAGES_PATH}resource-change-effect`,
     changes: '/manual/character#ダメージと回復の演出',

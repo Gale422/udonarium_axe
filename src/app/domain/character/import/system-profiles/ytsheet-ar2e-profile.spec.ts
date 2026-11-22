@@ -14,15 +14,18 @@ import { StatusAilmentCatalog } from '@axe/domain/character/status-ailment-catal
 import { evaluateCharacterReferences } from '@axe/domain/chat/chat-palette';
 import { DataElement, DataElementAttribute } from '@axe/domain/data/data-element';
 import {
+  currentOf,
   elementOf,
   filledLineOf,
   findElementOf,
   findFieldOf,
   importSheetPiece,
+  lineStartingWith,
   loadGameSystem,
   paletteLinesOf,
   referenceNamesOf,
   sendLine,
+  setCurrent,
   withFixedDice,
   withImportedPiece,
 } from '@axe/testing/sheet-import/imported-piece';
@@ -35,47 +38,6 @@ import GameSystemClass from 'bcdice/lib/game_system';
 beforeEach(() => {
   TestBed.configureTestingModule({ providers: [...TEST_PROVIDERS] });
 });
-
-/**
- * パレットの送れる行のうち、書き出しが同じ最初の行を探す。
- *
- * @param piece コマ
- * @param start 行の書き出し
- * @returns 見つかった行
- * @throws {Error} 書き出しが同じ行がないとき
- * @throws {TypeError} コマにチャットパレットがないとき
- */
-function lineStartingWith(piece: GameCharacter, start: string): string {
-  const line = paletteLinesOf(piece).find((candidate) => candidate.startsWith(start));
-  if (!line) throw new Error(`パレットにない: ${start}`);
-  return line;
-}
-
-/**
- * リソースの現在値を、数として読む。
- *
- * @param piece コマ
- * @param name リソースの名前か、見出しをたどる参照
- * @returns 現在値
- * @throws {Error} リソースが見つからないか、2 つ以上あるとき
- * @throws {TypeError} コマに、データの一番上の要素がないとき
- */
-function currentOf(piece: GameCharacter, name: string): number {
-  return Number(elementOf(piece, name).currentValue);
-}
-
-/**
- * リソースの現在値を書き換える。
- *
- * @param piece コマ
- * @param name リソースの名前か、見出しをたどる参照
- * @param value 新しい現在値
- * @throws {Error} リソースが見つからないか、2 つ以上あるとき
- * @throws {TypeError} コマに、データの一番上の要素がないとき
- */
-function setCurrent(piece: GameCharacter, name: string, value: number): void {
-  elementOf(piece, name).currentValue = value;
-}
 
 /**
  * 毒と衰弱の行の強さ n を、数に書き換える。

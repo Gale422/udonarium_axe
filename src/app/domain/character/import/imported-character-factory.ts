@@ -8,9 +8,11 @@ import {
   ImportedStatus,
 } from '@axe/domain/character/import/imported-character';
 import {
-  createImportedResourceElement,
+  appendImportedSubgroups,
+  createImportedExtendedElement,
   withImportedFieldSettings,
   withImportedGroupSettings,
+  withImportedSectionSettings,
 } from '@axe/domain/character/import/imported-field-attributes';
 import { ChatPalette } from '@axe/domain/chat/chat-palette';
 import { DEFAULT_CHAT_COLOR_CODES } from '@axe/domain/chat/constants';
@@ -157,6 +159,7 @@ export class ImportedCharacterFactory {
         [DataElementAttribute.ROLE]: DataElementRole.SECTION,
       });
       sectionElement.setAttribute('cs-colspan', '2');
+      withImportedSectionSettings(sectionElement, section.settings);
       character.detailDataElement!.appendChild(sectionElement);
 
       for (const group of section.groups) {
@@ -168,6 +171,7 @@ export class ImportedCharacterFactory {
         for (const field of group.fields) {
           groupElement.appendChild(ImportedCharacterFactory.createImportedField(field));
         }
+        appendImportedSubgroups(groupElement, group.groups, ImportedCharacterFactory.createImportedField);
       }
     }
   }
@@ -194,7 +198,7 @@ export class ImportedCharacterFactory {
   }
 
   private static createImportedField(field: ImportedField): DataElement {
-    if (field.resource) return createImportedResourceElement(field, field.resource);
+    if (field.extendedType) return createImportedExtendedElement(field, field.extendedType);
     const attributes: Record<string, string | number> = {
       [DataElementAttribute.ROLE]: DataElementRole.FIELD,
     };

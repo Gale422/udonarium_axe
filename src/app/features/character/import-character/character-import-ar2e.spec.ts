@@ -5,9 +5,8 @@
 import { TestBed } from '@angular/core/testing';
 import { CharacterImportService } from '@axe/application/character/character-import.service';
 import { GameCharacter } from '@axe/domain/character/game-character';
-import { collectDataElements } from '@axe/domain/data/data-element-tree';
 import { baseCharasheet } from '@axe/testing/charasheet-ar2e/charasheet-ar2e-fixtures';
-import { importSheetPiece } from '@axe/testing/sheet-import/imported-piece';
+import { importSheetPiece, pieceContentsOf } from '@axe/testing/sheet-import/imported-piece';
 import { SheetData } from '@axe/testing/sheet-import/sheet-changes';
 import { TEST_PROVIDERS } from '@axe/testing/test-providers';
 import { baseSheet } from '@axe/testing/ytsheet-ar2e/ytsheet-ar2e-fixtures';
@@ -70,23 +69,6 @@ describe.each(SITES)('取り込みの対象（仕様書「$heading」）', (site
   });
 
   /**
-   * コマの欄とパレットを、比べやすい形に書き出す
-   * @param piece コマ
-   * @returns 名前、ダイスボット、パレット、欄の全部の要素の属性と値
-   */
-  function contentsOf(piece: GameCharacter) {
-    return {
-      name: piece.name,
-      dicebot: piece.chatPalette?.dicebot,
-      palette: piece.chatPalette?.getPalette(),
-      fields: collectDataElements(piece.rootDataElement).map((element) => ({
-        ...element.toAttributes(),
-        value: element.value,
-      })),
-    };
-  }
-
-  /**
    * 架空のシートの土台からコマを作り、後で片付けるコマに入れる
    * @returns 作ったコマ
    */
@@ -121,7 +103,7 @@ describe.each(SITES)('取り込みの対象（仕様書「$heading」）', (site
 
       expect(fetched.mock.calls.map(([input]) => String(input))).toEqual(fetchedUrls);
       expect(piece.chatPalette?.dicebot).toBe('Arianrhod');
-      expect(contentsOf(piece)).toEqual(contentsOf(expectedPiece()));
+      expect(pieceContentsOf(piece)).toEqual(pieceContentsOf(expectedPiece()));
     }
   );
 });

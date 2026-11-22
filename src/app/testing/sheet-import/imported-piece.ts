@@ -16,6 +16,7 @@ import { ChatTab } from '@axe/domain/chat/chat-tab';
 import { paletteRowsOf } from '@axe/domain/chat/palette-rows';
 import { isTargetNumberReference } from '@axe/domain/chat/target-number';
 import { DataElement, DataElementRole } from '@axe/domain/data/data-element';
+import { collectDataElements } from '@axe/domain/data/data-element-tree';
 import { findReferencedElement } from '@axe/domain/data/element-reference';
 import BCDiceLoader from '@axe/domain/dice/bcdice/bcdice-loader';
 import { DiceBot } from '@axe/domain/dice/dice-bot';
@@ -118,6 +119,65 @@ export function paletteLinesOf(piece: GameCharacter): string[] {
   return paletteRowsOf(piece.chatPalette!.getPalette())
     .filter((row) => row.kind === 'command')
     .map((row) => row.text);
+}
+
+/**
+ * パレットの送れる行のうち、書き出しが同じ最初の行を探す。
+ *
+ * @param piece コマ
+ * @param start 行の書き出し
+ * @returns 見つかった行
+ * @throws {Error} 書き出しが同じ行がないとき
+ * @throws {TypeError} コマにチャットパレットがないとき
+ */
+export function lineStartingWith(piece: GameCharacter, start: string): string {
+  const line = paletteLinesOf(piece).find((candidate) => candidate.startsWith(start));
+  if (!line) throw new Error(`パレットにない: ${start}`);
+  return line;
+}
+
+/**
+ * リソースの現在値を、数として読む。
+ *
+ * @param piece コマ
+ * @param name リソースの名前か、見出しをたどる参照
+ * @returns 現在値
+ * @throws {Error} リソースが見つからないか、2 つ以上あるとき
+ * @throws {TypeError} コマに、データの一番上の要素がないとき
+ */
+export function currentOf(piece: GameCharacter, name: string): number {
+  return Number(elementOf(piece, name).currentValue);
+}
+
+/**
+ * リソースの現在値を書き換える。
+ *
+ * @param piece コマ
+ * @param name リソースの名前か、見出しをたどる参照
+ * @param value 新しい現在値
+ * @throws {Error} リソースが見つからないか、2 つ以上あるとき
+ * @throws {TypeError} コマに、データの一番上の要素がないとき
+ */
+export function setCurrent(piece: GameCharacter, name: string, value: number): void {
+  elementOf(piece, name).currentValue = value;
+}
+
+/**
+ * コマの名前・ダイスボット・パレット・欄を、比べやすい形に書き出す。
+ *
+ * @param piece コマ
+ * @returns 名前、ダイスボット、パレット、欄の全部の要素の属性と値
+ */
+export function pieceContentsOf(piece: GameCharacter) {
+  return {
+    name: piece.name,
+    dicebot: piece.chatPalette?.dicebot,
+    palette: piece.chatPalette?.getPalette(),
+    fields: collectDataElements(piece.rootDataElement).map((element) => ({
+      ...element.toAttributes(),
+      value: element.value,
+    })),
+  };
 }
 
 /**

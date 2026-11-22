@@ -1,7 +1,7 @@
 /**
  * 中間の形の項目の作り方。
  *
- * どのゲームも知らない、数・文字・長文・リソースの項目を、取り込みの中間の形で作る。
+ * どのゲームも知らない、数・文字・長文・リソース・計算の項目を、取り込みの中間の形で作る。
  * 項目の設定を渡したときだけ、設定を付ける。
  */
 import { ImportedField } from '@axe/domain/character/import/imported-character';
@@ -44,7 +44,19 @@ export function noteFieldOf(label: string, text: string, settings?: ImportedFiel
 }
 
 /**
- * リソースの項目を作る。数値の項目に、リソースの最大値を足す。
+ * 計算の項目を作る。項目の値は空にし、広げた欄の種類に計算の式を置く。
+ *
+ * @param label 項目の名前
+ * @param formula 計算の欄の式
+ * @param settings 項目の設定。ないときは付けない
+ * @returns 計算の項目
+ */
+export function calcFieldOf(label: string, formula: string, settings?: ImportedFieldSettings): ImportedField {
+  return withSettings({ label, value: '', kind: 'number', extendedType: { kind: 'calc', formula } }, settings);
+}
+
+/**
+ * リソースの項目を作る。数値の項目に、広げた欄の種類としてリソースの最大値を足す。
  *
  * @param label 項目の名前
  * @param current 現在値。null なら空
@@ -58,7 +70,10 @@ export function resourceFieldOf(
   max: number | null,
   settings?: ImportedFieldSettings
 ): ImportedField {
-  return withSettings({ label, value: current ?? '', kind: 'number', resource: { max } }, settings);
+  return withSettings(
+    { label, value: current ?? '', kind: 'number', extendedType: { kind: 'resource', max } },
+    settings
+  );
 }
 
 /**

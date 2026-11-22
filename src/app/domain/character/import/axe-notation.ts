@@ -1,8 +1,8 @@
 /**
  * アックスの書き方。
  *
- * アックスが読む書き方。参照や操作の行の形と、参照で読める名前を作る。
- * ゲームのルールは持たない。シートの文字は直さない。
+ * アックスが読む書き方。参照や操作の行の形と、参照で読める名前、パレットの 1 行に書ける文字、
+ * 見出しをたどる参照で 1 つずつ読める名前の並びを作る。ゲームのルールは持たない。
  */
 import { toHalfWidth } from '@axe/core/util/string-util';
 import { TARGET_NUMBER_REFERENCE } from '@axe/domain/chat/target-number';
@@ -56,6 +56,66 @@ export function maxPathReferenceTo(names: readonly string[]): string {
  */
 function pathOf(names: readonly string[]): string {
   return names.map((name) => name.replace(/\\/g, '\\\\').replace(/\//g, '\\/')).join('/');
+}
+
+/**
+ * パレットの変数の行 `//名前=値` を作る。
+ *
+ * @param name 変数の名前。空白、`=`、`{` `}` を含まない名前
+ * @param value 変数の値。参照を含んでよい
+ * @returns パレットの変数の行
+ */
+export function paletteVariableLine(name: string, value: string): string {
+  return `//${name}=${value}`;
+}
+
+/**
+ * 計算の欄の式で、名前の欄の値が境以下なら 1、境を超えれば 0 を出す式 `min(1,max(0,境+1-名前))` を作る。
+ * 欄の値が整数のときに、この 2 つの値になる。
+ *
+ * @param name 欄の名前。英数字・かな・漢字・全角の字だけの名前（計算の欄の式で、角括弧なしで読める名前）
+ * @param limit 境の整数
+ * @returns 計算の欄の式
+ */
+export function atOrBelowFormula(name: string, limit: number): string {
+  // 計算の欄の式には比べる式がないので、境の 1 つ上から引いた差を、0 と 1 の間に収めて表す
+  return `min(1,max(0,${limit + 1}-${name}))`;
+}
+
+/**
+ * 文字を、パレットの 1 行の中に書ける文字にする。改行（CRLF・CR・LF）を、1 つずつ半角の空白にする。
+ *
+ * @param text 文字
+ * @returns 改行のない文字
+ */
+export function singleLineTextOf(text: string): string {
+  // パレットは改行で行を分けるので、改行が残ると、行が途中で割れるため
+  return text.replace(/\r\n|[\r\n]/g, ' ');
+}
+
+/**
+ * 同じ見出しの中に並べる名前の並びを、見出しをたどる参照で 1 つずつ読める名前の並びにする。
+ * 前後の空白を除いて、前の名前と同じになる名前は、前後の空白を除いた名前の後ろに `(2)`、`(3)`… のうち、
+ * 並びのほかの名前と重ならない最小の番号を付ける。前後の空白を除いて空の名前と、ほかの名前は、直さない。
+ *
+ * @param names 参照で読める名前の並び
+ * @returns 名前の並び（同じ順）
+ */
+export function distinctPathNamesOf(names: readonly string[]): string[] {
+  // 見出しをたどる参照は、前後の空白を除いて比べた名前が、ちょうど 1 つの子に当たるときだけ読めるため
+  const keys = names.map((name) => name.trim());
+  const taken = new Set(keys);
+  return names.map((name, index) => {
+    const key = keys[index];
+    if (key === '' || keys.indexOf(key) === index) return name;
+    for (let number = 2; ; number++) {
+      const renamed = `${key}(${number})`;
+      if (!taken.has(renamed)) {
+        taken.add(renamed);
+        return renamed;
+      }
+    }
+  });
 }
 
 /** 送るときに、チャットから取った目標値に置き換わる参照 `{目標値}` */

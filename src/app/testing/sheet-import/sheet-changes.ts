@@ -45,3 +45,53 @@ export function withoutKeys(...keys: string[]): SheetChange {
     for (const key of keys) delete sheet[key];
   };
 }
+
+/**
+ * 入れ子のデータの、項目の道筋の値を置き換える道具を作る。途中の項目がなければ、オブジェクトを足す。
+ *
+ * @param path 項目の道筋。点で区切った名前（例: `base.abl.crime.value`）
+ * @param value 置く値
+ * @returns シートのデータを変える道具
+ */
+export function withValueAt(path: string, value: unknown): SheetChange {
+  return (sheet) => {
+    const { parent, key } = parentAt(sheet, path, true)!;
+    parent[key] = value;
+  };
+}
+
+/**
+ * 入れ子のデータの、項目の道筋の項目を消す道具を作る。途中の項目がなければ、何もしない。
+ *
+ * @param path 項目の道筋。点で区切った名前
+ * @returns シートのデータを変える道具
+ */
+export function withoutValueAt(path: string): SheetChange {
+  return (sheet) => {
+    const found = parentAt(sheet, path, false);
+    if (found) delete found.parent[found.key];
+  };
+}
+
+/**
+ * 入れ子のデータの、項目の道筋の最後の項目を持つオブジェクトまでたどる。
+ *
+ * @param sheet シートのデータ
+ * @param path 項目の道筋。点で区切った名前
+ * @param create 途中の項目がオブジェクトでないとき、オブジェクトを足してたどるか
+ * @returns 最後の項目を持つオブジェクトと、最後の項目の名前。たどれないときは null
+ */
+function parentAt(sheet: SheetData, path: string, create: boolean): { parent: SheetData; key: string } | null {
+  const keys = path.split('.');
+  const key = keys.pop()!;
+  let parent = sheet;
+  for (const step of keys) {
+    const next = parent[step];
+    if (next == null || typeof next !== 'object' || Array.isArray(next)) {
+      if (!create) return null;
+      parent[step] = {};
+    }
+    parent = parent[step] as SheetData;
+  }
+  return { parent, key };
+}
