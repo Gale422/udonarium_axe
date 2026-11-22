@@ -83,7 +83,12 @@ describe('アックスのパレットの書き方（仕様書「取り込んだ�
   it('バッドステータスのバフは、効果を空にし、デバフの区分を付ける', () => {
     expect(debuffCommand('放心', { rounds: 1, timing: 'ラウンド終了' })).toBe('&放心//1/ラウンド終了/デバフ');
     expect(debuffCommand('縛鎖', 'lasting')).toBe('&縛鎖//none/デバフ');
-    expect(damageOverTimeDebuffCommand('毒', 'HP', '-(n*5)')).toBe('&!毒/:HP/+/0~-(n*5)/none/発生:ラウンド終了/デバフ');
+    expect(damageOverTimeDebuffCommand('毒', 'HP', '-(n*5)', 'ラウンド終了')).toBe(
+      '&!毒/:HP/+/0~-(n*5)/none/発生:ラウンド終了/デバフ'
+    );
+    expect(damageOverTimeDebuffCommand('衰弱', 'HP', '-(n*5)', '手番終了')).toBe(
+      '&!衰弱/:HP/+/0~-(n*5)/none/発生:手番終了/デバフ'
+    );
     expect(removeBuffCommand('毒')).toBe('&毒-');
   });
 });

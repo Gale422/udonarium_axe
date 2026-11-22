@@ -177,17 +177,23 @@ export function debuffCommand(name: string, ending: AxeBuffEnding): string {
 }
 
 /**
- * ラウンドが終わるたびにリソースを動かす、消えないデバフを付ける行
- * `&!名前/:リソース/+/0~量/none/発生:ラウンド終了/デバフ` を作る。
+ * 指定したタイミングごとにリソースを動かす、消えないデバフを付ける行
+ * `&!名前/:リソース/+/0~量/none/発生:タイミング/デバフ` を作る。
  *
  * @param name バフの名前
  * @param resource 動かすリソースの、参照で読める名前
- * @param amount ラウンドが終わるたびに動かす量の式（例: `-(n*5)`）
+ * @param amount タイミングごとに動かす量の式（例: `-(n*5)`）
+ * @param tick 量を動かすタイミング
  * @returns バフを付ける行
  */
-export function damageOverTimeDebuffCommand(name: string, resource: string, amount: string): string {
-  // `:` を付けたリソースは、バフが外れても戻さない。`0~量` は、付けたときは動かさず、ラウンドが終わるたびに量だけ動かす
-  return `&!${name}/:${resource}/+/0~${amount}/none/発生:ラウンド終了/デバフ`;
+export function damageOverTimeDebuffCommand(
+  name: string,
+  resource: string,
+  amount: string,
+  tick: AxeBuffTiming
+): string {
+  // `:` を付けたリソースは、バフが外れても戻さない。`0~量` は、付けたときは動かさず、タイミングごとに量だけ動かす
+  return `&!${name}/:${resource}/+/0~${amount}/none/発生:${tick}/デバフ`;
 }
 
 /**

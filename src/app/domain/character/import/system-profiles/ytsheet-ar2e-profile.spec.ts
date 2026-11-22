@@ -259,7 +259,7 @@ describe('パレットのリソース操作（仕様書「受動判定の見出�
   afterEach(() => piece.destroy());
 
   /**
-   * 「(の後にダメージを書く」行の `:HP-(` の後に、ダメージを書き足す。
+   * ダメージを空にした行の `:HP-(` の後に、ダメージを書き足す。
    *
    * @param line ダメージの適用の行
    * @param damage ダメージ
@@ -494,15 +494,20 @@ describe('パレットのバフ（仕様書「バッドステータスの行」�
     }
   });
 
-  it('毒と衰弱は、どちらも、ラウンドが終わるたびに HP を強さ×5 減らし、外しても HP は戻らない', async () => {
-    for (const name of ['毒', '衰弱']) {
+  it('毒はラウンドが終わるたびに、衰弱は手番が終わるたびに、HP を強さ×5 減らし、外しても HP は戻らない', async () => {
+    // 毒は仕様書のとおり「ラウンド終了」、衰弱は「手番終了」で量が動く
+    const ticks: Readonly<Record<string, { timing: BuffTiming; tick: () => void }>> = {
+      毒: { timing: 'roundEnd', tick: () => piece.buffs.expireOneRound() },
+      衰弱: { timing: 'turnEnd', tick: () => piece.buffs.expireAt('turnEnd', ownTurn()) },
+    };
+    for (const [name, { timing, tick }] of Object.entries(ticks)) {
       setCurrent(piece, 'HP', 60);
       await sendLine(piece, attachLineOf(name), system);
-      expect(buffEffectTimingOf(buffNamed(name)!), name).toBe('roundEnd');
+      expect(buffEffectTimingOf(buffNamed(name)!), name).toBe(timing);
       expect(currentOf(piece, 'HP'), name).toBe(60);
-      piece.buffs.expireOneRound();
+      tick();
       expect(currentOf(piece, 'HP'), name).toBe(45);
-      piece.buffs.expireOneRound();
+      tick();
       expect(currentOf(piece, 'HP'), name).toBe(30);
       await sendLine(piece, lineStartingWith(piece, `&${name}- `), system);
       expect(buffNamed(name), name).toBeNull();

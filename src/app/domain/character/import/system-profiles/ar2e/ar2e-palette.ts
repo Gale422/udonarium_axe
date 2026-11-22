@@ -6,6 +6,7 @@
  */
 import {
   AxeBuffEnding,
+  AxeBuffTiming,
   damageOverTimeDebuffCommand,
   debuffCommand,
   markedName,
@@ -23,6 +24,7 @@ import {
   Ar2eBadStatus,
   Ar2eCheck,
   ar2eCheckOf,
+  Ar2eHpLossTiming,
   Ar2eRecovery,
   skillCheckOf,
 } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
@@ -60,14 +62,12 @@ interface ComparisonForm {
   readonly value: string;
   /** ダメージの適用で、ダメージとして読む量。空なら、使う人が書き足す */
   readonly damage: string;
-  /** ダメージの適用の行の後ろの、使う人への案内。何の後にダメージを書くかを受け取る */
-  readonly hint: (after: string) => string;
 }
 
 /** 比べる相手ごとの違い */
 const COMPARISON_FORMS: Readonly<Record<Comparison, ComparisonForm>> = {
-  ask: { value: '?', damage: '', hint: (after) => `（${after}の後にダメージを書く）` },
-  targetNumber: { value: TARGET_NUMBER, damage: TARGET_NUMBER, hint: () => '' },
+  ask: { value: '?', damage: '' },
+  targetNumber: { value: TARGET_NUMBER, damage: TARGET_NUMBER },
 };
 
 /** 行の手ごとの、行の終わりに付ける手の書き方 */
@@ -83,8 +83,17 @@ const ENDINGS_BY_RECOVERY: Readonly<Partial<Record<Ar2eRecovery, { ending: AxeBu
   メインプロセス終了時: { ending: { rounds: 1, timing: '手番終了' }, note: 'メインプロセス終了時に回復' },
 };
 
-/** 毒と衰弱が、ラウンドの終わりごとに失わせる HP の式。`n` は、使う人が強さに書き換える */
-const HP_LOST_EACH_ROUND = '-(n*5)';
+/** 毒と衰弱が、タイミングごとに失わせる HP の式。`n` は、使う人が強さに書き換える */
+const HP_LOSS_PER_TICK = '-(n*5)';
+
+/**
+ * HP を失うタイミングごとの、アックスのバフが量を動かす時期。
+ * アックスに、判定の終了後に当たる時期はないので、メジャーの行為判定終了時は、いちばん近い手番の終わりにする。
+ */
+const TICKS_BY_HP_LOSS_TIMING: Readonly<Record<Ar2eHpLossTiming, AxeBuffTiming>> = {
+  クリンナップ時: 'ラウンド終了',
+  メジャーの行為判定終了時: '手番終了',
+};
 
 /**
  * チャットパレットの文を書く。
@@ -202,15 +211,15 @@ function checkBlock(heading: string, comparison: Comparison): PaletteBlock {
  * @returns 受動判定の見出しのかたまり
  */
 function passiveBlock(heading: string, comparison: Comparison): PaletteBlock {
-  const { damage, hint } = COMPARISON_FORMS[comparison];
+  const { damage } = COMPARISON_FORMS[comparison];
   const appliedTo = (defense: string) => resourceCommand(N.hp, `-(${damage}-${referenceTo(defense)})`);
   return {
     heading,
     lines: [
       `${comparedRoll(EVASION_ROLL, comparison)} 回避判定`,
-      `${appliedTo(N.physicalDefense)} 物理ダメージ適用${hint('(')}`,
-      `${appliedTo(N.magicalDefense)} 魔法ダメージ適用${hint('(')}`,
-      `${resourceCommand(N.hp, `-${damage}`)} 貫通ダメージ適用${hint('-')}`,
+      `${appliedTo(N.physicalDefense)} 物理ダメージ適用`,
+      `${appliedTo(N.magicalDefense)} 魔法ダメージ適用`,
+      `${resourceCommand(N.hp, `-${damage}`)} 貫通ダメージ適用`,
     ],
   };
 }
@@ -267,12 +276,12 @@ function buffBlock(): PaletteBlock {
 /**
  * バッドステータスをバフにする形。付ける行と外す行は、どちらもこれだけで見分ける。
  *
- * - `losesHp`: ラウンドの終わりごとに HP を減らし続ける、消えないバフ（毒と衰弱）
+ * - `losesHp`: 決まったタイミングごとに HP を減らし続ける、消えないバフ（毒と衰弱）
  * - `timed`: アックスのバフの消えるタイミングで消えるバフ
  * - `lasting`: 消えないバフ。外す行で外す
  */
 type BadStatusForm =
-  | { readonly kind: 'losesHp' }
+  | { readonly kind: 'losesHp'; readonly timing: Ar2eHpLossTiming }
   | { readonly kind: 'timed'; readonly ending: AxeBuffEnding; readonly note: string }
   | { readonly kind: 'lasting' };
 
@@ -284,7 +293,7 @@ type BadStatusForm =
  * @returns バフにする形
  */
 function badStatusFormOf(status: Ar2eBadStatus): BadStatusForm {
-  if (status.losesHpEachRound) return { kind: 'losesHp' };
+  if (status.hpLossTiming != null) return { kind: 'losesHp', timing: status.hpLossTiming };
   const timed = ENDINGS_BY_RECOVERY[status.recovery];
   return timed ? { kind: 'timed', ...timed } : { kind: 'lasting' };
 }
@@ -298,7 +307,13 @@ function badStatusFormOf(status: Ar2eBadStatus): BadStatusForm {
 function badStatusLine(status: Ar2eBadStatus): string {
   const form = badStatusFormOf(status);
   if (form.kind === 'losesHp') {
-    return `${damageOverTimeDebuffCommand(status.name, N.hp, HP_LOST_EACH_ROUND)} ${status.name}(n)（nを書き換える）`;
+    const command = damageOverTimeDebuffCommand(
+      status.name,
+      N.hp,
+      HP_LOSS_PER_TICK,
+      TICKS_BY_HP_LOSS_TIMING[form.timing]
+    );
+    return `${command} ${status.name}(n)（${form.timing}にHPロス）`;
   }
   if (form.kind === 'timed') return `${debuffCommand(status.name, form.ending)} ${status.name}（${form.note}）`;
   return `${debuffCommand(status.name, 'lasting')} ${status.name}`;
