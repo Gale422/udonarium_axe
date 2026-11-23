@@ -39,7 +39,7 @@ const skill = (name: string, timing = ''): Ar2eSkill => ({
 const placed = (...skills: Ar2eSkill[]) =>
   placeSkills(skills).map((heading) => [heading.name, heading.skills.map((one) => one.itemName)]);
 
-describe('決まった項目の名前（仕様書「判定の欄」「戦闘の欄」「能動判定の見出しのかたまり」）', () => {
+describe('決まった項目の名前（仕様書「アリアンロッド2E の判定の欄」「アリアンロッド2E の戦闘の欄」「アリアンロッド2E の能動判定の見出しのかたまり」）', () => {
   it('判定の欄の項目の名前は、ゆとシートの自動パレットの変数名', () => {
     expect(checkFieldNames(ar2eCheckOf('str'))).toEqual({ dice: '筋力判定ダイス', modifier: '筋力判定' });
     expect(checkFieldNames(ar2eCheckOf('trapDetect'))).toEqual({
@@ -56,7 +56,7 @@ describe('決まった項目の名前（仕様書「判定の欄」「戦闘の�
   });
 });
 
-describe('スキルのタイミングの見出し', () => {
+describe('アリアンロッド2E のスキルのタイミングの見出し', () => {
   it('見出しの並びは、決まったタイミング（その順）→「―」などの書き方 → それ以外（出てきた順）', () => {
     const headings = placed(
       skill('A', '自由1'),
@@ -70,7 +70,7 @@ describe('スキルのタイミングの見出し', () => {
   });
 
   it.each(['―', 'ー', '-'])(
-    '「なし」の書き方「%s」のタイミングは、決まったタイミングの後、それ以外の前（仕様書「「なし」の書き方」）',
+    '「なし」の書き方「%s」のタイミングは、決まったタイミングの後、それ以外の前（仕様書「アリアンロッド2E の「なし」の書き方」）',
     (none) => {
       const headings = placed(skill('A', '自由1'), skill('B', none), skill('C', 'メジャー')).map(
         ([heading]) => heading

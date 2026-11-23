@@ -1,10 +1,10 @@
 /**
  * サタスペのコマの中身の組み立て。
  *
- * サタスペのキャラクターから物の置き場と武器の表の行を決め、欄の案とパレットの案で、取り込みの中間の形に、
- * コマの名前・ダイスボット・欄・パレットを入れる。どのサイトから来たキャラクターかは知らない。
+ * サタスペのキャラクターから物の置き場と武器の表の行を決め、欄の案とパレットの案で、専用の取り込みのコマの中身
+ * （コマの名前・ダイスボット・欄・パレット）を決める。どのサイトから来たキャラクターかは知らない。
  */
-import { ImportedCharacter } from '@axe/domain/character/import/imported-character';
+import { DedicatedPieceContents } from '@axe/domain/character/import/dedicated-piece-contents';
 import { planBelongings } from '@axe/domain/character/import/system-profiles/satasupe/belonging-places';
 import { SatasupeCharacter } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-character';
 import { writeSatasupePalette } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-palette';
@@ -15,23 +15,19 @@ import { layoutSatasupeSheet } from '@axe/domain/character/import/system-profile
 const SATASUPE_DICEBOT = 'Satasupe';
 
 /**
- * サタスペのキャラクターから物の置き場と武器の表の行を決め、取り込みの中間の形に、コマの名前、ダイスボット、欄、
- * パレットを入れる。
+ * サタスペのキャラクターから物の置き場と武器の表の行を 1 回だけ決め、コマの中身を決める。発言の色は付けない。
  *
- * @param imported 中身を入れる、取り込みの中間の形
  * @param character サタスペのキャラクター
- * @returns 中身を入れた、取り込みの中間の形（渡したもの）
+ * @returns コマの中身
  */
-export function fillSatasupePieceContents(
-  imported: ImportedCharacter,
-  character: SatasupeCharacter
-): ImportedCharacter {
+export function satasupePieceContentsOf(character: SatasupeCharacter): DedicatedPieceContents {
   const plan = planBelongings(character);
   const weaponRows = weaponRowsOf(character.weapons);
-  // 中間の形のリソース・パラメータ・メモ・参照元には置かない。アックスの組み立てが、それらから同じ名前の欄を別に作り、重なるため
-  imported.name = character.name;
-  imported.dicebot = SATASUPE_DICEBOT;
-  imported.sections = layoutSatasupeSheet(character, plan, weaponRows);
-  imported.commands = writeSatasupePalette(weaponRows);
-  return imported;
+  return {
+    name: character.name,
+    color: '',
+    dicebot: SATASUPE_DICEBOT,
+    sections: layoutSatasupeSheet(character, plan, weaponRows),
+    commands: writeSatasupePalette(weaponRows),
+  };
 }

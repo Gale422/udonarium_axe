@@ -5,6 +5,9 @@ import {
   damageOverTimeDebuffCommand,
   debuffCommand,
   distinctPathNamesOf,
+  headingEntriesOf,
+  headingNameOf,
+  headingNamesOf,
   markedName,
   maxPathReferenceTo,
   paletteHeadingLine,
@@ -14,7 +17,9 @@ import {
   referenceTo,
   removeBuffCommand,
   resourceCommand,
+  SELF_BUFF_EXAMPLE_LINES,
   singleLineTextOf,
+  TARGET_BUFF_EXAMPLE_LINES,
   TARGET_NUMBER,
 } from '@axe/domain/character/import/axe-notation';
 import { paletteVariableSite } from '@axe/domain/chat/chat-palette';
@@ -40,7 +45,7 @@ describe('アックスの参照で読める名前（仕様書「シートのデ�
   });
 });
 
-describe('アックスの参照の形（仕様書「取り込んだコマのチャットパレット」「スキルの説明の行」）', () => {
+describe('アックスの参照の形（仕様書「取り込んだコマのチャットパレット」「アリアンロッド2E のスキルの説明の行」）', () => {
   it('名前だけの参照、目標値の参照', () => {
     expect(referenceTo('HP')).toBe('{HP}');
     expect(TARGET_NUMBER).toBe('{目標値}');
@@ -67,7 +72,7 @@ describe('アックスの参照の形（仕様書「取り込んだコマのチ�
   });
 });
 
-describe('アックスのパレットの書き方（仕様書「取り込んだコマのチャットパレット」「アックスに載せる文字」「バッドステータスの行」）', () => {
+describe('アックスのパレットの書き方（仕様書「取り込んだコマのチャットパレット」「アックスに載せる文字」「アリアンロッド2E のバッドステータスの行」）', () => {
   it('見出しの行', () => {
     expect(paletteHeadingLine('判定')).toBe('//--- 判定');
   });
@@ -174,5 +179,59 @@ describe('見出しをたどる参照で 1 つずつ読める名前の並び（�
         cells[index]
       );
     });
+  });
+});
+
+describe('参照で読める見出しの名前（仕様書「サタスペのシートのデータから作る見出しの名前」「神我狩のシートのデータから作る見出しの名前」）', () => {
+  it.each([
+    ['改行を半角の空白にする', '85式狙撃歩槍\r\n(SVD)', '85式狙撃歩槍 (SVD)'],
+    ['全角の英数字と記号を半角にする', 'Ｍ１９１１：改', 'M1911:改'],
+    ['前後の空白と全角の空白は直さない', ' 刀　', ' 刀　'],
+    ['ほかは直さない', '神秘の刃/改', '神秘の刃/改'],
+  ])('%s', (_case, name, expected) => {
+    expect(headingNameOf(name)).toBe(expected);
+  });
+
+  it.each([
+    ['名前がない', [], []],
+    ['直した名前が前の名前と同じなら番号を付ける', ['■種族', '■種族', '■種族'], ['■種族', '■種族(2)', '■種族(3)']],
+    ['全角と半角だけが違う名前も、直すと同じなので番号を付ける', ['Ａ', 'A'], ['A', 'A(2)']],
+    ['改行の違いだけの名前も、直すと同じなので番号を付ける', ['刀\n改', '刀 改'], ['刀 改', '刀 改(2)']],
+    ['前後の空白だけが違う名前も、番号を付ける', ['刀', '刀　'], ['刀', '刀(2)']],
+    ['空白だけの名前は、そのまま', ['　'], ['　']],
+    ['重ならない名前は、直すだけ', ['刀', '短刀'], ['刀', '短刀']],
+  ])('名前の並び: %s', (_case, names, expected) => {
+    expect(headingNamesOf(names)).toEqual(expected);
+  });
+
+  it('名前のある中身の並びに、見出しの名前の並びを、同じ順で組にする', () => {
+    const values = [
+      { name: '刀', id: 1 },
+      { name: '盾', id: 2 },
+      { name: '刀', id: 3 },
+    ];
+    expect(headingEntriesOf(values)).toEqual([
+      { value: values[0], headingName: '刀' },
+      { value: values[1], headingName: '盾' },
+      { value: values[2], headingName: '刀(2)' },
+    ]);
+  });
+});
+
+describe('アックスのバフの書き方の例の行（仕様書「バフ操作の書き方の例の行」）', () => {
+  it('自分に付けて外す行', () => {
+    expect(SELF_BUFF_EXAMPLE_LINES).toEqual([
+      '&!バフ名/項目/+/量/R数 値を動かすバフ',
+      '&バフ名/効果/R数 覚え書きのバフ',
+      '&バフ名- バフを外す',
+    ]);
+  });
+
+  it('対象に付けて外す行', () => {
+    expect(TARGET_BUFF_EXAMPLE_LINES).toEqual([
+      't&!バフ名/項目/+/量/R数 対象に値を動かすバフ',
+      't&バフ名/効果/R数 対象に覚え書きのバフ',
+      't&バフ名- 対象のバフを外す',
+    ]);
   });
 });

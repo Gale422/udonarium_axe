@@ -1,12 +1,25 @@
 // 中間の形の項目の作り方の単体テスト。
-// どのゲームも知らない、数・文字・長文・リソース・計算の項目を、中間の形で作る処理を確かめる。
+// どのゲームも知らない、数・文字・長文・リソース・計算の項目と、表で見せる見出しと、項目までの見出しの道を作る処理を確かめる。
 import {
   calcFieldOf,
+  fieldPathOf,
   noteFieldOf,
   numberFieldOf,
   resourceFieldOf,
+  tableSectionOf,
   textFieldOf,
 } from '@axe/domain/character/import/imported-fields';
+
+describe('中間の形の表で見せる見出しと、項目までの見出しの道（仕様書「欄の設定の書き方」）', () => {
+  it('表で見せる見出しは、表で見せる設定を付け、中の見出しを行にする', () => {
+    const groups = [{ label: '刀', fields: [textFieldOf('命中', '10')] }];
+    expect(tableSectionOf('武器', groups)).toEqual({ label: '武器', settings: { table: true }, groups });
+  });
+
+  it('項目までの見出しの道は、見出し、中の見出し、項目の名前の順', () => {
+    expect(fieldPathOf('武器', '刀', '命中')).toEqual(['武器', '刀', '命中']);
+  });
+});
 
 describe('中間の形の項目の作り方（仕様書「欄の項目の設定」「サタスペの欄の項目の設定」）', () => {
   it.each([

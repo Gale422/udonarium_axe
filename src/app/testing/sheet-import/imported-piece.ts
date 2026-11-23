@@ -66,6 +66,19 @@ export function withImportedPiece<T>(sheet: SheetData, use: (piece: GameCharacte
   return result;
 }
 
+/** ダイスの結果の文の終わりの数（「＞」と「→」のどちらの区切りも読む） */
+const RESULT_NUMBER = /[＞→]\s*(-?\d+)$/;
+
+/**
+ * ダイスの結果の文の、終わりの数を読む。
+ *
+ * @param roll ダイスの結果の文
+ * @returns 最後の「＞」か「→」の後ろの数の文字。ないときは null
+ */
+export function resultNumberOf(roll: string): string | null {
+  return RESULT_NUMBER.exec(roll)?.[1] ?? null;
+}
+
 /**
  * コマの欄の要素を、参照で探す。
  *
@@ -75,7 +88,7 @@ export function withImportedPiece<T>(sheet: SheetData, use: (piece: GameCharacte
  * @throws {TypeError} コマに、データの一番上の要素がないとき
  */
 export function findElementOf(piece: GameCharacter, reference: string): DataElement | null {
-  // パレットとリソース操作も、この探し方で欄を探す
+  // パレットの `{…}` の参照も、この探し方で欄を探す（リソース操作は、欄の入れ物から探すので、いちばん上の見出しを省ける）
   return findReferencedElement(piece.rootDataElement!, reference);
 }
 

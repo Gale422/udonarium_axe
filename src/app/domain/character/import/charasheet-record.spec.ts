@@ -1,8 +1,8 @@
 // キャラクター保管所の記録の単体テスト。
-// 項目名で、文字と数を取り出す処理と、表の列の何番目かの値を取り出す処理を確かめる。
-import { CharasheetRecord } from '@axe/domain/character/import/charasheet-record';
+// 項目名で、文字と数を取り出す処理と、表を行の並びとして読む処理を確かめる。
+import { CharasheetRecord, isNamedTableRow } from '@axe/domain/character/import/charasheet-record';
 
-describe('キャラクター保管所の記録（仕様書「キャラクター保管所の値の読み方」）', () => {
+describe('キャラクター保管所の記録（仕様書「キャラクター保管所の値の読み方」「キャラクター保管所のコマの名前と色の読み方」）', () => {
   it.each([
     ['架空の冒険者', '架空の冒険者'],
     [' 前後に空白 ', ' 前後に空白 '],
@@ -39,24 +39,72 @@ describe('キャラクター保管所の記録（仕様書「キャラクター�
   });
 
   it.each([
-    ['配列', ['a', 'b', ''], 3],
-    ['空の配列', [], 0],
-    ['配列でない値', 'a', 0],
-    ['ない', undefined, 0],
-  ])('表の列の行の数: %s は %s 行', (_, column, expected) => {
-    expect(new CharasheetRecord({ column }).rowCount('column')).toBe(expected);
+    ['番号（数）', 1234567, 'https://charasheet.vampire-blood.net/1234567'],
+    ['番号（文字）', '1234567', 'https://charasheet.vampire-blood.net/1234567'],
+    ['番号が空', '', ''],
+    ['番号がない', undefined, ''],
+  ])('表示画面のアドレス: シートの%sなら %j', (_, dataId, expected) => {
+    expect(new CharasheetRecord({ data_id: dataId }).viewUrl()).toBe(expected);
   });
 
   it.each([
-    [0, '剣'],
-    [1, '3'],
-    [2, ''],
-    [3, ''],
-  ])('表の列の %s 番目の値を、書かれたままの文字 %j として取り出す（その番目がなければ空）', (index, expected) => {
-    expect(new CharasheetRecord({ column: ['剣', 3, ''] }).cellText('column', index)).toBe(expected);
+    ['キャラクター名がある', { pc_name: '架空の冒険者', data_title: '架空の題名' }, '架空の冒険者'],
+    ['キャラクター名が空', { pc_name: '', data_title: '架空の題名' }, '架空の題名'],
+    ['キャラクター名がない', { data_title: '架空の題名' }, '架空の題名'],
+    ['キャラクター名が空白だけ', { pc_name: ' ', data_title: '架空の題名' }, ' '],
+    ['どちらもない', {}, ''],
+  ])('表示画面が見出しに出す名前: %s なら %j', (_, raw, expected) => {
+    expect(new CharasheetRecord(raw).displayedName()).toBe(expected);
+  });
+});
+
+describe('キャラクター保管所の表の行（仕様書「キャラクター保管所の値の読み方」「神我狩の表の行の読み方」）', () => {
+  /** 名前の列のほかに、行の数と違う長さの列を持つ表 */
+  const record = new CharasheetRecord({
+    item_name: ['薬草', '', ' ', '縄'],
+    item_memo: ['回復する', '続きの文', '', '', 'はみ出した値'],
   });
 
-  it('表の列が配列でなければ、どの番目も空', () => {
-    expect(new CharasheetRecord({ column: '剣' }).cellText('column', 0)).toBe('');
+  it('行の数は名前の列の長さで、各行は、列の名前から、その行の値を書かれたまま返す', () => {
+    const rows = record.tableRows('item');
+    expect(rows.map((row) => [row('name'), row('memo')])).toEqual([
+      ['薬草', '回復する'],
+      ['', '続きの文'],
+      [' ', ''],
+      ['縄', ''],
+    ]);
+  });
+
+  it('ない列の値は空', () => {
+    expect(record.tableRows('item').map((row) => row('price'))).toEqual(['', '', '', '']);
+  });
+
+  it('数の値は文字にし、配列でない列の値は空', () => {
+    const rows = new CharasheetRecord({ item_name: ['剣', 3], item_num: [2, ''], item_memo: '回復する' }).tableRows(
+      'item'
+    );
+    expect(rows.map((row) => [row('name'), row('num'), row('memo')])).toEqual([
+      ['剣', '2', ''],
+      ['3', '', ''],
+    ]);
+  });
+
+  it('名前のある行は、名前の列の値が空の文字でない行だけ（空白だけの名前の行は残る）', () => {
+    expect(record.namedTableRows('item').map((row) => row('name'))).toEqual(['薬草', ' ', '縄']);
+  });
+
+  it.each([
+    ['名前の列がない', {}],
+    ['名前の列が配列でない', { item_name: '薬草', item_memo: ['回復する'] }],
+  ])('%s表は、行がない', (_, raw) => {
+    expect(new CharasheetRecord(raw).tableRows('item')).toEqual([]);
+  });
+
+  it.each([
+    ['名前のある行', '薬草', true],
+    ['空白だけの名前の行', ' ', true],
+    ['名前が空の行', '', false],
+  ])('%s（名前 %j）が、名前のある行か: %s', (_, name, expected) => {
+    expect(isNamedTableRow((column) => (column === 'name' ? name : ''))).toBe(expected);
   });
 });

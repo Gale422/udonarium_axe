@@ -37,7 +37,7 @@ const shown = (plan: AttackPlan) => ({
 const plan = (handedness: Ar2eHandedness, right: string | null, left: string | null) =>
   shown(planAttacks(hands(right, left), handedness));
 
-describe('合計しないときの手の組み合わせ', () => {
+describe('アリアンロッド2E の合計しないときの手の組み合わせ', () => {
   it('武器を持つ手ごとに、命中判定とダメージの行を作る', () => {
     expect(plan('separate', '剣', null)).toEqual({ accuracy: ['right:剣'], damage: ['right:剣'] });
     expect(plan('separate', null, '短剣')).toEqual({ accuracy: ['left:短剣'], damage: ['left:短剣'] });
@@ -52,20 +52,20 @@ describe('合計しないときの手の組み合わせ', () => {
   });
 });
 
-describe('両手を合計するときの手の組み合わせ', () => {
+describe('アリアンロッド2E の両手を合計するときの手の組み合わせ', () => {
   it('合計の 1 組。武器は、武器を持つ手の武器を右手、左手の順に', () => {
     expect(plan('both', '剣', '短剣')).toEqual({ accuracy: ['total:剣,短剣'], damage: ['total:剣,短剣'] });
     expect(plan('both', null, '短剣')).toEqual({ accuracy: ['total:短剣'], damage: ['total:短剣'] });
   });
 });
 
-describe('命中のみ合計するときの手の組み合わせ', () => {
+describe('アリアンロッド2E の命中のみ合計するときの手の組み合わせ', () => {
   it('命中判定は合計の 1 行、ダメージは右手と左手（武器を持たない手の分も）', () => {
     expect(plan('accuracyOnly', '剣', null)).toEqual({ accuracy: ['total:剣'], damage: ['right:剣', 'left:'] });
   });
 });
 
-describe('全部表示するときの手の組み合わせ', () => {
+describe('アリアンロッド2E の全部表示するときの手の組み合わせ', () => {
   it('右手、左手、合計の 3 行（武器を持たない手の分も）', () => {
     expect(plan('all', null, '短剣')).toEqual({
       accuracy: ['right:', 'left:短剣', 'total:短剣'],
@@ -74,7 +74,7 @@ describe('全部表示するときの手の組み合わせ', () => {
   });
 });
 
-describe('能動判定の手の組み合わせ', () => {
+describe('アリアンロッド2E の能動判定の手の組み合わせ', () => {
   /** 手の持ち方（右手、左手）。武器を持たない手は null */
   const HANDS: readonly (readonly [string | null, string | null])[] = [
     ['剣', '短剣'],

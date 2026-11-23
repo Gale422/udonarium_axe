@@ -1,10 +1,7 @@
 // サタスペの参照の名前の単体テスト。
-// 武器の表の行と、セルまでの見出しの道を作る処理を確かめる。
+// 武器の表の行を作る処理を確かめる。
 import { SatasupeWeapon } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-character';
-import {
-  weaponCellPath,
-  weaponRowsOf,
-} from '@axe/domain/character/import/system-profiles/satasupe/satasupe-reference-names';
+import { weaponRowsOf } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-reference-names';
 
 /**
  * 武器を作る。
@@ -29,7 +26,8 @@ const weapon = (values: Partial<SatasupeWeapon>): SatasupeWeapon => ({
  * @param weapons 武器
  * @returns 行の名前の並び
  */
-const rowNamesOf = (weapons: readonly SatasupeWeapon[]): string[] => weaponRowsOf(weapons).map((row) => row.rowName);
+const rowNamesOf = (weapons: readonly SatasupeWeapon[]): string[] =>
+  weaponRowsOf(weapons).map((row) => row.headingName);
 
 describe('サタスペの武器の行の名前（仕様書「サタスペのシートのデータから作る見出しの名前」）', () => {
   it.each([
@@ -66,7 +64,7 @@ describe('サタスペの武器の欄の行のまとめ方（仕様書「サタ�
     const values = { name: 'トカレフ', accuracy: '7', damage: '+5', range: '射撃', notes: '必殺11', critical: 11 };
     const worn = weapon({ ...values, place: 'worn' });
     const hideout = weapon({ ...values, place: 'hideout' });
-    expect(weaponRowsOf([worn, hideout])).toEqual([{ weapon: worn, rowName: 'トカレフ' }]);
+    expect(weaponRowsOf([worn, hideout])).toEqual([{ value: worn, headingName: 'トカレフ' }]);
   });
 
   it('前後の空白や全角だけが違う名称も、行の名前が同じになれば 1 行にまとめる', () => {
@@ -97,11 +95,5 @@ describe('サタスペの武器の欄の行のまとめ方（仕様書「サタ�
       '',
       '',
     ]);
-  });
-});
-
-describe('サタスペの武器の表のセルまでの見出しの道（仕様書「サタスペの攻撃の見出しのかたまり」）', () => {
-  it('武器の欄、行の名前、列の名前の順に並べる', () => {
-    expect(weaponCellPath('トカレフ(2)', '命中')).toEqual(['武器', 'トカレフ(2)', '命中']);
   });
 });

@@ -21,6 +21,7 @@ import {
   loadGameSystem,
   paletteLinesOf,
   referenceNamesOf,
+  resultNumberOf,
   sendLine,
   setCurrent,
   withFixedDice,
@@ -33,9 +34,6 @@ import GameSystemClass from 'bcdice/lib/game_system';
 beforeEach(() => {
   TestBed.configureTestingModule({ providers: [...TEST_PROVIDERS] });
 });
-
-/** ダイスの結果の文の終わりの数を読む（「＞」と「→」のどちらの区切りも読む） */
-const RESULT_NUMBER = /[＞→]\s*(-?\d+)$/;
 
 describe('サタスペの取り込みの対象（仕様書「サタスペの取り込みの対象」「サタスペのコマのダイスボット」）', () => {
   it('倉庫のサタスペのシートを見分け、専用の取り込みで、ダイスボットがサタスペのコマにする', () => {
@@ -114,7 +112,7 @@ describe('サタスペのシートの値の扱い（仕様書「サタスペの�
   });
 });
 
-describe('サタスペのコマの欄の設定（仕様書「サタスペの欄の項目の設定」「サタスペの欄の設定の書き方」）', () => {
+describe('サタスペのコマの欄の設定（仕様書「サタスペの欄の項目の設定」「欄の設定の書き方」）', () => {
   let piece: GameCharacter;
   beforeEach(() => (piece = importSheetPiece(satasupeSheet())));
   afterEach(() => piece.destroy());
@@ -239,13 +237,13 @@ describe('サタスペの判定と攻撃と表の行（仕様書「サタスペ�
     expect(hit.roll).toContain('難易度8');
     const damage = await sendLine(piece, lineStartingWith(piece, 'C({武器/架空のバット/ダメージ})'), system);
     expect(damage.sent).toBe('C(+2+1) ≪架空のバット≫ダメージ');
-    expect(RESULT_NUMBER.exec(damage.roll)![1]).toBe('3');
+    expect(resultNumberOf(damage.roll)).toBe('3');
   });
 
   it('ダメージの行の ( の後に成功度を書き足すと、成功度を足して計算する', async () => {
     const line = lineStartingWith(piece, 'C({武器/架空の拳銃/ダメージ})');
     const { roll } = await sendLine(piece, line.replace('C(', 'C(2'), system);
-    expect(RESULT_NUMBER.exec(roll)![1]).toBe('7');
+    expect(resultNumberOf(roll)).toBe('7');
   });
 
   it('攻撃の行は、置き場所（身に着けている・乗物・アジト）によらず、全部の武器で作り、雛形の命中判定とダメージも振れる', async () => {
@@ -260,7 +258,7 @@ describe('サタスペの判定と攻撃と表の行（仕様書「サタスペ�
       '(4-0-0+0)R>=5[,1,13] 命中判定',
     ]);
     const damage = await sendLine(piece, lineStartingWith(piece, 'C(+0)'), system);
-    expect(RESULT_NUMBER.exec(damage.roll)![1]).toBe('0');
+    expect(resultNumberOf(damage.roll)).toBe('0');
   });
 
   it('必殺値のある武器は、必殺値で振る行と、必殺が出たら止める行がある', async () => {
@@ -284,7 +282,7 @@ describe('サタスペの判定と攻撃と表の行（仕様書「サタスペ�
       '(4-0-0+0)R>=9[,1,11] ≪架空の拳銃≫命中判定（射撃・暗器、必殺12）'
     );
     const damage = await sendLine(piece, lineStartingWith(piece, 'C({武器/架空の拳銃/ダメージ})'), system);
-    expect(RESULT_NUMBER.exec(damage.roll)![1]).toBe('6');
+    expect(resultNumberOf(damage.roll)).toBe('6');
   });
 
   it('ファンブル率を書き換えると、どの判定の行も、そのファンブル値で振る', async () => {
@@ -324,7 +322,7 @@ describe('サタスペの判定と攻撃と表の行（仕様書「サタスペ�
       expect(hit.sent).toBe('(4-0-0+0)R>=7[,1,13] ≪AK 47≫命中判定');
       expect(hit.roll).toContain('難易度7');
       const damage = await sendLine(other, lineStartingWith(other, 'C({武器/AK 47/ダメージ})'), system);
-      expect(RESULT_NUMBER.exec(damage.roll)![1]).toBe('5');
+      expect(resultNumberOf(damage.roll)).toBe('5');
     } finally {
       other.destroy();
     }

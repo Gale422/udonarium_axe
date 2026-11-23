@@ -2,12 +2,14 @@
  * 倉庫のサタスペの見分け。
  *
  * 貼られたデータが、キャラクターシート倉庫のサタスペのシートかを、サタスペにだけある項目で見分け、
- * 倉庫のサタスペの読み手でまとめたキャラクターを、サタスペのコマの中身の組み立てに渡す。
+ * 倉庫のサタスペの読み手でまとめたキャラクターから、サタスペのコマの中身の組み立てでコマの中身を作り、
+ * 取り込みの中間の形にする。
  */
 import { AppspotRecord } from '@axe/domain/character/import/appspot-record';
-import { createEmptyImportedCharacter, ImportedCharacter } from '@axe/domain/character/import/imported-character';
+import { importedCharacterOf } from '@axe/domain/character/import/dedicated-piece-contents';
+import { ImportedCharacter } from '@axe/domain/character/import/imported-character';
 import { readAppspotSatasupeCharacter } from '@axe/domain/character/import/system-profiles/appspot-satasupe/appspot-satasupe-reader';
-import { fillSatasupePieceContents } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-piece-contents';
+import { satasupePieceContentsOf } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-piece-contents';
 
 /** 倉庫のサタスペのデータにだけある項目（天分値とサイフ） */
 const SATASUPE_ONLY_PATHS = ['base.gift', 'cond.wallet'] as const;
@@ -36,5 +38,5 @@ export function isAppspotSatasupeCharacter(parsed: unknown): boolean {
 export function buildAppspotSatasupeCharacter(parsed: unknown): ImportedCharacter | null {
   if (!isAppspotSatasupeCharacter(parsed)) return null;
   const character = readAppspotSatasupeCharacter(new AppspotRecord(parsed));
-  return fillSatasupePieceContents(createEmptyImportedCharacter('appspot'), character);
+  return importedCharacterOf('appspot', satasupePieceContentsOf(character));
 }

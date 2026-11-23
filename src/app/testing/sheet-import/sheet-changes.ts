@@ -34,6 +34,22 @@ export function withValues(values: SheetData): SheetChange {
 }
 
 /**
+ * 列ごとの配列の表（項目ごとに、行の値の配列を持つ表）の列を、渡した行だけにする道具を作る。
+ * 行に値のない列は、空の文字にする。
+ *
+ * @param columns 列の項目名（行の値の順）
+ * @param rows 表の行（列の順の値）
+ * @returns シートのデータを変える道具
+ */
+export function withTable(columns: readonly string[], rows: readonly (readonly string[])[]): SheetChange {
+  return (sheet) => {
+    columns.forEach((column, index) => {
+      sheet[column] = rows.map((row) => row[index] ?? '');
+    });
+  };
+}
+
+/**
  * 項目を消す道具を作る。
  *
  * @param keys 消す項目名

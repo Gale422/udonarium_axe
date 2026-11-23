@@ -1,8 +1,9 @@
 /**
  * アックスの書き方。
  *
- * アックスが読む書き方。参照や操作の行の形と、参照で読める名前、パレットの 1 行に書ける文字、
- * 見出しをたどる参照で 1 つずつ読める名前の並びを作る。ゲームのルールは持たない。
+ * アックスが読む書き方。参照、リソース操作とバフの操作、パレットの見出しと変数の行、計算の欄の式の形と、
+ * 参照で読める名前、パレットの 1 行に書ける文字、見出しをたどる参照で 1 つずつ読める名前の並び、見出しの名前の並びと、
+ * それを名前のある中身と組にした並び、バフの書き方の例の行を作る。ゲームのルールは持たない。
  */
 import { toHalfWidth } from '@axe/core/util/string-util';
 import { TARGET_NUMBER_REFERENCE } from '@axe/domain/chat/target-number';
@@ -118,6 +119,46 @@ export function distinctPathNamesOf(names: readonly string[]): string[] {
   });
 }
 
+/**
+ * 名前を、参照で読める見出しの名前にする。改行を半角の空白にし、全角の英数字と記号を半角にする。ほかは直さない。
+ *
+ * @param name 名前（書かれたまま）
+ * @returns 見出しの名前
+ */
+export function headingNameOf(name: string): string {
+  return referableNameOf(singleLineTextOf(name));
+}
+
+/**
+ * 同じ見出しの中に並べる名前の並びを、見出しの名前の並びにする。名前ごとに見出しの名前にし、見出しをたどる参照で
+ * 1 つずつ読める名前の並びにする。
+ *
+ * @param names 名前の並び（書かれたまま）
+ * @returns 見出しの名前の並び（同じ順）
+ */
+export function headingNamesOf(names: readonly string[]): string[] {
+  return distinctPathNamesOf(names.map(headingNameOf));
+}
+
+/** 名前のある中身と、その中身に付けた見出しの名前 */
+export interface HeadingEntry<T> {
+  /** 中身 */
+  readonly value: T;
+  /** 見出しの名前 */
+  readonly headingName: string;
+}
+
+/**
+ * 同じ見出しの中に並べる、名前のある中身の並びに、見出しの名前を付ける。中身の名前の並びを、見出しの名前の並びにする。
+ *
+ * @param values 名前のある中身の並び
+ * @returns 見出しの名前を付けた中身の並び（同じ順）
+ */
+export function headingEntriesOf<T extends { readonly name: string }>(values: readonly T[]): HeadingEntry<T>[] {
+  const names = headingNamesOf(values.map((value) => value.name));
+  return values.map((value, index) => ({ value, headingName: names[index] }));
+}
+
 /** 送るときに、チャットから取った目標値に置き換わる参照 `{目標値}` */
 export const TARGET_NUMBER = referenceTo(TARGET_NUMBER_REFERENCE);
 
@@ -205,3 +246,17 @@ export function damageOverTimeDebuffCommand(
 export function removeBuffCommand(name: string): string {
   return `&${name}-`;
 }
+
+/** 自分にバフを付けて外す、アックスのバフの書き方の例の行 */
+export const SELF_BUFF_EXAMPLE_LINES: readonly string[] = [
+  '&!バフ名/項目/+/量/R数 値を動かすバフ',
+  '&バフ名/効果/R数 覚え書きのバフ',
+  `${removeBuffCommand('バフ名')} バフを外す`,
+];
+
+/** 対象にバフを付けて外す、アックスのバフの書き方の例の行 */
+export const TARGET_BUFF_EXAMPLE_LINES: readonly string[] = [
+  't&!バフ名/項目/+/量/R数 対象に値を動かすバフ',
+  't&バフ名/効果/R数 対象に覚え書きのバフ',
+  `t${removeBuffCommand('バフ名')} 対象のバフを外す`,
+];

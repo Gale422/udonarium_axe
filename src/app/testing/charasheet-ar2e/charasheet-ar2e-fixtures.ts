@@ -233,21 +233,6 @@ export function withSingleSkill(prefix: 'shuzoku_skill' | 'm_cls_skill', row: Sk
   };
 }
 
-/**
- * 表（所持品、コネクションなど）の列を、渡した行だけにする道具を作る。
- *
- * @param columns 列の項目名（行の値の順）
- * @param rows 表の行（列の順の値）
- * @returns 架空のシートを変える道具
- */
-export function withTable(columns: readonly string[], rows: readonly (readonly string[])[]): SheetChange {
-  return (sheet) => {
-    columns.forEach((column, index) => {
-      sheet[column] = rows.map((row) => row[index] ?? '');
-    });
-  };
-}
-
 /** 所持品の表の列 */
 export const ITEM_TABLE_COLUMNS = ['item_name', 'item_weight', 'item_price', 'item_memo'] as const;
 

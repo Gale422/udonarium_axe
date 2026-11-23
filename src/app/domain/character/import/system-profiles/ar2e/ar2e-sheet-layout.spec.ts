@@ -49,7 +49,7 @@ const fieldsOf = (sections: ImportedSection[], label: string, group = '基本') 
   return found.fields;
 };
 
-describe('取り込んだコマの欄', () => {
+describe('アリアンロッド2E のコマの欄（仕様書「取り込んだコマの欄」「アリアンロッド2E のコマの欄」）', () => {
   it('欄の並び。誓約とコネクションは、シートにあるときだけ作る', () => {
     expect(layout().map((section) => section.label)).toEqual([
       'リソース',
@@ -89,7 +89,7 @@ describe('取り込んだコマの欄', () => {
   });
 });
 
-describe('リソースの欄と欄の項目の設定（仕様書「リソースの欄」「欄の項目の設定」）', () => {
+describe('リソースの欄と欄の項目の設定（仕様書「アリアンロッド2E のリソースの欄」「欄の項目の設定」「アリアンロッド2E の欄の項目の設定」）', () => {
   it('HP、MP、フェイトは、現在値（項目の値）と最大値に同じ値のリソース。ほかは数値', () => {
     expect(fieldsOf(layout(), 'リソース')).toEqual([
       {
@@ -122,7 +122,7 @@ describe('リソースの欄と欄の項目の設定（仕様書「リソース�
   });
 });
 
-describe('能力値の欄', () => {
+describe('アリアンロッド2E の能力値の欄', () => {
   it('能力値ごとに、基本値、能力値の順', () => {
     expect(fieldsOf(layout(), '能力値').slice(0, 4)).toEqual([
       { label: '筋力基本値', kind: 'number', value: 12 },
@@ -133,7 +133,7 @@ describe('能力値の欄', () => {
   });
 });
 
-describe('判定の欄', () => {
+describe('アリアンロッド2E の判定の欄', () => {
   it('判定ごとに、ダイス数（単位 D）、固定値の順', () => {
     const sections = layout();
     expect(fieldsOf(sections, '判定', '能力値判定').slice(0, 2)).toEqual([
@@ -161,7 +161,7 @@ describe('判定の欄', () => {
   });
 });
 
-describe('戦闘の欄', () => {
+describe('アリアンロッド2E の戦闘の欄', () => {
   it('命中、攻撃力、回避のダイス数と値、右手と左手の値', () => {
     expect(fieldsOf(layout(), '戦闘').map((field) => [field.label, field.value])).toEqual([
       ['命中ダイス', 2],
@@ -178,7 +178,7 @@ describe('戦闘の欄', () => {
   });
 });
 
-describe('スキルの欄', () => {
+describe('アリアンロッド2E のスキルの欄', () => {
   it('中の見出しはタイミングの見出し、項目はスキルごとの長文', () => {
     const skills = sectionOf(layout(), 'スキル');
     expect(skills.groups.map((group) => group.label)).toEqual([
@@ -197,7 +197,7 @@ describe('スキルの欄', () => {
   });
 });
 
-describe('スキルの説明', () => {
+describe('アリアンロッド2E のスキルの説明（仕様書「アリアンロッド2E のスキルの説明」「アリアンロッド2E のシートの値の扱い」「アリアンロッド2E のコマに載せる文字」「項目を並べた文の空の項目の省き方」）', () => {
   /**
    * スキルを 1 つだけにした架空のシートを読み、そのスキルの説明の文を作る。
    *
@@ -236,7 +236,7 @@ describe('スキルの説明', () => {
   });
 });
 
-describe('携行品・所持品、誓約、コネクション、プロフィールの欄（仕様書「携行品・所持品の欄」「誓約の欄」「コネクションの欄」「プロフィールの欄」）', () => {
+describe('携行品・所持品、誓約、コネクション、プロフィールの欄（仕様書「アリアンロッド2E の携行品・所持品の欄」「アリアンロッド2E の誓約の欄」「アリアンロッド2E のコネクションの欄」「アリアンロッド2E のプロフィールの欄」）', () => {
   it('所持金（単位 G、最小値 0）と、携行品・所持品の内容（長文）', () => {
     const fields = fieldsOf(layout(), '携行品・所持品');
     expect(fields[0]).toEqual({ label: '所持金', kind: 'number', value: 1000, settings: { unit: 'G', min: 0 } });

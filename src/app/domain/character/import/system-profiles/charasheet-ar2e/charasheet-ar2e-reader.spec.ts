@@ -15,9 +15,8 @@ import {
   SkillColumn,
   withSingleSkill,
   withSkillTable,
-  withTable,
 } from '@axe/testing/charasheet-ar2e/charasheet-ar2e-fixtures';
-import { SheetChange, withoutKeys, withValues } from '@axe/testing/sheet-import/sheet-changes';
+import { SheetChange, withoutKeys, withTable, withValues } from '@axe/testing/sheet-import/sheet-changes';
 
 /**
  * 架空のシートを変え、アリアンロッド2E のキャラクターに読む。
@@ -50,7 +49,7 @@ const SPECIAL_CHECK_KEYS: readonly (readonly [Ar2eSpecialCheckId, string, string
   ['alchemy', 'THG8', 'dice_renkin', 2],
 ];
 
-/** 仕様書「キャラクター保管所の値の読み替えの表」の、数で読む値の元のデータと、読んだ値の取り出し方（能力値と判定は別に確かめる） */
+/** 仕様書「キャラクター保管所のアリアンロッド2E の値の読み替えの表」の、数で読む値の元のデータと、読んだ値の取り出し方（能力値と判定は別に確かめる） */
 const NUMBER_KEYS: readonly (readonly [string, (character: Ar2eCharacter) => number | null])[] = [
   ['NP8', (character) => character.resources.hp],
   ['NP9', (character) => character.resources.mp],
@@ -73,7 +72,7 @@ const NUMBER_KEYS: readonly (readonly [string, (character: Ar2eCharacter) => num
   ['V_level', (character) => character.profile.level],
 ];
 
-/** 仕様書「キャラクター保管所の値の読み替えの表」の、文字で読む値の元のデータと、読んだ値の取り出し方 */
+/** 仕様書「キャラクター保管所のアリアンロッド2E の値の読み替えの表」の、文字で読む値の元のデータと、読んだ値の取り出し方 */
 const TEXT_KEYS: readonly (readonly [string, (character: Ar2eCharacter) => string])[] = [
   ['shuzoku', (character) => character.profile.race],
   ['sex', (character) => character.profile.gender],
@@ -83,7 +82,7 @@ const TEXT_KEYS: readonly (readonly [string, (character: Ar2eCharacter) => strin
   ['pc_making_memo', (character) => character.profile.note],
 ];
 
-/** 仕様書「キャラクター保管所の値の読み替えの表」の、項目がないので、いつも空かなしの値の取り出し方 */
+/** 仕様書「キャラクター保管所のアリアンロッド2E の値の読み替えの表」の、項目がないので、いつも空かなしの値の取り出し方 */
 const ALWAYS_EMPTY: readonly (readonly [string, (character: Ar2eCharacter) => unknown, unknown])[] = [
   ['誓約', (character) => character.geises, []],
   ['PL', (character) => character.profile.player, ''],
@@ -91,7 +90,7 @@ const ALWAYS_EMPTY: readonly (readonly [string, (character: Ar2eCharacter) => un
   ['所属ギルド', (character) => character.profile.guild, ''],
 ];
 
-describe('キャラクター保管所の値の読み替えの表', () => {
+describe('キャラクター保管所のアリアンロッド2E の値の読み替えの表', () => {
   it('表の全部の値を読む', () => {
     expect(NUMBER_KEYS).toHaveLength(19);
     expect(TEXT_KEYS).toHaveLength(6);
@@ -202,13 +201,8 @@ describe('キャラクター保管所の値の読み方', () => {
 });
 
 describe('キャラクター保管所のコマの名前と色の読み方', () => {
-  it.each([
-    ['キャラクター名がある', [], '架空の冒険者'],
-    ['キャラクター名が空', [withValues({ pc_name: '' })], '架空の題名'],
-    ['キャラクター名がない', [withoutKeys('pc_name')], '架空の題名'],
-    ['キャラクター名が空白', [withValues({ pc_name: ' ' })], ' '],
-  ] as const)('名前: %s とき「%s」', (_, changes, expected) => {
-    expect(read(...changes).name).toBe(expected);
+  it('名前は、記録の、表示画面が見出しに出す名前（キャラクター名が空なら題名）', () => {
+    expect(read(withValues({ pc_name: '' })).name).toBe('架空の題名');
   });
 
   it('色は、項目がないので、いつも空', () => {
@@ -216,7 +210,7 @@ describe('キャラクター保管所のコマの名前と色の読み方', () =
   });
 });
 
-describe('キャラクター保管所にない値の補い', () => {
+describe('キャラクター保管所のアリアンロッド2E にない値の補い（仕様書「キャラクター保管所のアリアンロッド2E にない値の補い」「キャラクター保管所のアリアンロッド2E の値の読み方」）', () => {
   it.each(ABILITY_NUMBERS)('%s の判定は、ダイス数が 2、固定値が能力値（NP%s）', (id, number) => {
     expect(read(withValues({ [`NP${number}`]: '7' })).checks[id]).toEqual({ dice: 2, modifier: 7 });
   });
@@ -255,7 +249,7 @@ describe('キャラクター保管所にない値の補い', () => {
   });
 });
 
-describe('キャラクター保管所の右手と左手の合計の仕方', () => {
+describe('キャラクター保管所のアリアンロッド2E の右手と左手の合計の仕方', () => {
   it.each([
     ['5', 'all'],
     ['0', 'all'],
@@ -271,7 +265,7 @@ describe('キャラクター保管所の右手と左手の合計の仕方', () =
   });
 });
 
-describe('キャラクター保管所のスキルの読み方', () => {
+describe('キャラクター保管所のアリアンロッド2E のスキルの読み方', () => {
   /** スキルの表の列と、読んだスキルの値の名前 */
   const COLUMNS: readonly (readonly [SkillColumn, string])[] = [
     ['name', 'name'],
@@ -351,7 +345,7 @@ describe('キャラクター保管所のスキルの読み方', () => {
   });
 });
 
-describe('キャラクター保管所の所持品の読み方', () => {
+describe('キャラクター保管所のアリアンロッド2E の所持品の読み方', () => {
   it.each([
     ['全部の項目がある', [['薬', '1', '30', 'HPを回復']], '薬[重量:1][価格:30][効果・備考など:HPを回復]'],
     ['空の項目は省く', [['薬', '', '30', '']], '薬[価格:30]'],
@@ -383,7 +377,7 @@ describe('キャラクター保管所の所持品の読み方', () => {
   });
 });
 
-describe('キャラクター保管所のコネクションの読み方（仕様書「キャラクター保管所の値の読み替えの表」）', () => {
+describe('キャラクター保管所のコネクションの読み方（仕様書「キャラクター保管所のアリアンロッド2E の値の読み替えの表」）', () => {
   it('名前のある行だけを、名前と関係として読み、備考は空', () => {
     const character = read(
       withTable(CONNECTION_TABLE_COLUMNS, [

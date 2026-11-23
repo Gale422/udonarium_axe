@@ -2,10 +2,10 @@
  * サタスペの参照の名前。
  *
  * 欄・パレット・計算の欄の式・パレットの変数の間の約束。決まった項目の名前、パレットの変数の名前、
- * 武器の表の名前と、武器の表の行と、セルまでの見出しの道を決める。
+ * 武器の表の名前と、武器の表の行を決める。
  * 欄の見た目と、パレットの文面は持たない。
  */
-import { distinctPathNamesOf, referableNameOf, singleLineTextOf } from '@axe/domain/character/import/axe-notation';
+import { headingEntriesOf, HeadingEntry, headingNameOf } from '@axe/domain/character/import/axe-notation';
 import {
   SATASUPE_ENVIRONMENT_NAMES,
   SATASUPE_GIFT_NAMES,
@@ -76,13 +76,8 @@ export const WOUND_VARIABLE_NAME = '重傷';
 /** 武器の欄（表）の名前 */
 export const WEAPON_SECTION_NAME = '武器';
 
-/** 武器の表の行 */
-export interface WeaponRow {
-  /** 行に並べる武器（名称と値が同じ武器のうち、シートで最初のもの） */
-  readonly weapon: SatasupeWeapon;
-  /** 行の名前 */
-  readonly rowName: string;
-}
+/** 武器の表の行。行に並べる武器（名称と値が同じ武器のうち、シートで最初のもの）と、行の見出しの名前 */
+export type WeaponRow = HeadingEntry<SatasupeWeapon>;
 
 /**
  * 武器の表の行を決める。名称の改行を半角の空白にし、全角の英数字と記号を半角にした名前（前後の空白を除いて比べる）と、
@@ -93,25 +88,16 @@ export interface WeaponRow {
  * @returns 武器の表の行
  */
 export function weaponRowsOf(weapons: readonly SatasupeWeapon[]): readonly WeaponRow[] {
-  const rows = new Map<string, WeaponRow>();
+  const unique = new Map<string, SatasupeWeapon>();
   for (const weapon of weapons) {
-    // パレットの行が、見出しをたどる参照で表のセルを読み、パレットは改行で行を分けるため
-    const rowName = referableNameOf(singleLineTextOf(weapon.name));
-    const key = JSON.stringify([rowName.trim(), weapon.accuracy, weapon.damage, weapon.range, weapon.notes]);
-    if (!rows.has(key)) rows.set(key, { weapon, rowName });
+    const key = JSON.stringify([
+      headingNameOf(weapon.name).trim(),
+      weapon.accuracy,
+      weapon.damage,
+      weapon.range,
+      weapon.notes,
+    ]);
+    if (!unique.has(key)) unique.set(key, weapon);
   }
-  const unique = [...rows.values()];
-  const rowNames = distinctPathNamesOf(unique.map((row) => row.rowName));
-  return unique.map((row, index) => ({ weapon: row.weapon, rowName: rowNames[index] }));
-}
-
-/**
- * 武器の表のセルまでの、見出しの道を作る。
- *
- * @param rowName 武器の行の名前
- * @param column 列の名前（決まった項目の名前）
- * @returns 外側の見出しからセルまでの名前の並び
- */
-export function weaponCellPath(rowName: string, column: string): readonly string[] {
-  return [WEAPON_SECTION_NAME, rowName, column];
+  return headingEntriesOf([...unique.values()]);
 }

@@ -8,13 +8,14 @@
  */
 import {
   markedName,
-  paletteHeadingLine,
   paletteVariableLine,
   pathReferenceTo,
   referenceTo,
   resourceCommand,
   singleLineTextOf,
 } from '@axe/domain/character/import/axe-notation';
+import { fieldPathOf } from '@axe/domain/character/import/imported-fields';
+import { PaletteBlock, paletteTextOf } from '@axe/domain/character/import/imported-palette-blocks';
 import {
   SATASUPE_ENVIRONMENTS,
   SATASUPE_GIFTS,
@@ -24,7 +25,7 @@ import { SatasupeWeapon } from '@axe/domain/character/import/system-profiles/sat
 import {
   SATASUPE_ABILITY_FIELD_NAMES as A,
   SATASUPE_FIELD_NAMES as N,
-  weaponCellPath,
+  WEAPON_SECTION_NAME,
   WeaponRow,
   WOUND_VARIABLE_NAME,
 } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-reference-names';
@@ -53,25 +54,25 @@ const NO_CRITICAL = String(SATASUPE_NO_CRITICAL);
 /** 命中判定のダイス数の参照 */
 const ATTACK_DICE = referenceTo(A.attack);
 
-/** 表の見出しと行（コマンドと名前） */
-const TABLE_BLOCKS: readonly { readonly title: string; readonly rows: readonly string[] }[] = [
-  { title: '計画フェイズ：情報判定', rows: ['TAGT タグ決定表'] },
+/** 表の見出しのかたまり（行は、コマンドと名前） */
+const TABLE_BLOCKS: readonly PaletteBlock[] = [
+  { heading: '計画フェイズ：情報判定', lines: ['TAGT タグ決定表'] },
   {
-    title: '計画フェイズ：イベント表',
-    rows: ['CrimeIET 犯罪表', 'LifeIET 生活表', 'LoveIET 恋愛表', 'CultureIET 教養表', 'CombatIET 戦闘表'],
+    heading: '計画フェイズ：イベント表',
+    lines: ['CrimeIET 犯罪表', 'LifeIET 生活表', 'LoveIET 恋愛表', 'CultureIET 教養表', 'CombatIET 戦闘表'],
   },
   {
-    title: '計画フェイズ：ハプニング表',
-    rows: ['CrimeIHT 犯罪表', 'LifeIHT 生活表', 'LoveIHT 恋愛表', 'CultureIHT 教養表', 'CombatIHT 戦闘表'],
+    heading: '計画フェイズ：ハプニング表',
+    lines: ['CrimeIHT 犯罪表', 'LifeIHT 生活表', 'LoveIHT 恋愛表', 'CultureIHT 教養表', 'CombatIHT 戦闘表'],
   },
-  { title: '計画フェイズ：ロマンス', rows: ['RomanceFT ロマンスファンブル表'] },
-  { title: '実行フェイズ：血戦', rows: ['FumbleT 命中判定ファンブル表', 'FatalT 致命傷表'] },
-  { title: '実行フェイズ：ケチャップ', rows: ['AccidentT アクシデント表', 'GeneralAT 汎用アクシデント表'] },
-  { title: '宝物表', rows: ['GetgT ガラクタ', 'GetzT 実用品', 'GetnT 値打ち物', 'GetkT 奇天烈'] },
-  { title: 'アフタープレイ', rows: ['AfterT その後表'] },
+  { heading: '計画フェイズ：ロマンス', lines: ['RomanceFT ロマンスファンブル表'] },
+  { heading: '実行フェイズ：血戦', lines: ['FumbleT 命中判定ファンブル表', 'FatalT 致命傷表'] },
+  { heading: '実行フェイズ：ケチャップ', lines: ['AccidentT アクシデント表', 'GeneralAT 汎用アクシデント表'] },
+  { heading: '宝物表', lines: ['GetgT ガラクタ', 'GetzT 実用品', 'GetnT 値打ち物', 'GetkT 奇天烈'] },
+  { heading: 'アフタープレイ', lines: ['AfterT その後表'] },
   {
-    title: 'その他',
-    rows: [
+    heading: 'その他',
+    lines: [
       'KusaiMT 臭い飯表',
       'EnterT 登場表',
       'BudTT バッドトリップ表',
@@ -88,53 +89,55 @@ const TABLE_BLOCKS: readonly { readonly title: string; readonly rows: readonly s
  * @returns パレットの文
  */
 export function writeSatasupePalette(weaponRows: readonly WeaponRow[]): string {
-  return [
+  return paletteTextOf([
     checkBlock(),
     resourceBlock(),
     attackBlock(weaponRows),
-    ...TABLE_BLOCKS.map((block) => [paletteHeadingLine(block.title), ...block.rows]),
-    [paletteHeadingLine('変数'), paletteVariableLine(WOUND_VARIABLE_NAME, WOUND_VALUE)],
-  ]
-    .map((block) => block.join('\n'))
-    .join('\n\n');
+    ...TABLE_BLOCKS,
+    { heading: '変数', lines: [paletteVariableLine(WOUND_VARIABLE_NAME, WOUND_VALUE)] },
+  ]);
 }
 
 /**
  * 判定の見出しのかたまりを作る。環境値と天分値の判定、ダイス数を書き換える雛形の判定、性業値判定の行。
  *
- * @returns 見出しの行と判定の行
+ * @returns 判定の見出しのかたまり
  */
-function checkBlock(): string[] {
+function checkBlock(): PaletteBlock {
   const abilities = [...SATASUPE_ENVIRONMENTS, ...SATASUPE_GIFTS];
-  return [
-    paletteHeadingLine('判定'),
-    ...abilities.map((ability) => `${checkPart(referenceTo(A[ability.id]), DEFAULT_DIFFICULTY)} ${ability.name}判定`),
-    `${checkPart('0', DEFAULT_DIFFICULTY)} 判定`,
-    `SR${referenceTo(N.emotion)} 性業値判定`,
-  ];
+  return {
+    heading: '判定',
+    lines: [
+      ...abilities.map((ability) => `${checkPart(referenceTo(A[ability.id]), DEFAULT_DIFFICULTY)} ${ability.name}判定`),
+      `${checkPart('0', DEFAULT_DIFFICULTY)} 判定`,
+      `SR${referenceTo(N.emotion)} 性業値判定`,
+    ],
+  };
 }
 
 /**
  * リソース操作の見出しのかたまりを作る。
  *
- * @returns 見出しの行とリソース操作の行
+ * @returns リソース操作の見出しのかたまり
  */
-function resourceBlock(): string[] {
+function resourceBlock(): PaletteBlock {
   // 睡眠は、精神点を快適度だけ、肉体点を重傷でなければ 1 回復する。`-0` は、泊まる人などで快適度が下がる分を書く所
   const sleep =
     resourceCommand(N.mentalPoints, `+(${referenceTo(N.comfort)}-0)`) +
     resourceCommand(N.bodyPoints, `+(1-${referenceTo(N.bodyWound)})`);
-  return [
-    paletteHeadingLine('リソース操作'),
-    `${resourceCommand(N.bodyPoints, '-')} 肉体点を減らす`,
-    `${resourceCommand(N.mentalPoints, '-')} 精神点を減らす`,
-    `${resourceCommand(N.wallet, '-1')} 買い物（値段${referenceTo(N.wallet)}以下）`,
-    `${sleep} 睡眠（2ターン）`,
-    `${resourceCommand(N.mentalPoints, '+1')} 食事`,
-    `${resourceCommand(N.mentalPoints, '-1D6')} ファンブルからの逆転`,
-    `${checkPart(referenceTo(A.body), '7', { goal: '1' })} 肉体判定（お酒のバッドトリップ）`,
-    `NPCT ${resourceCommand(N.mentalPoints, '+1')} お酒（好みの変化も行う）`,
-  ];
+  return {
+    heading: 'リソース操作',
+    lines: [
+      `${resourceCommand(N.bodyPoints, '-')} 肉体点を減らす`,
+      `${resourceCommand(N.mentalPoints, '-')} 精神点を減らす`,
+      `${resourceCommand(N.wallet, '-1')} 買い物（値段${referenceTo(N.wallet)}以下）`,
+      `${sleep} 睡眠（2ターン）`,
+      `${resourceCommand(N.mentalPoints, '+1')} 食事`,
+      `${resourceCommand(N.mentalPoints, '-1D6')} ファンブルからの逆転`,
+      `${checkPart(referenceTo(A.body), '7', { goal: '1' })} 肉体判定（お酒のバッドトリップ）`,
+      `NPCT ${resourceCommand(N.mentalPoints, '+1')} お酒（好みの変化も行う）`,
+    ],
+  };
 }
 
 /**
@@ -142,15 +145,17 @@ function resourceBlock(): string[] {
  * 命中判定とダメージの雛形の行を置く。
  *
  * @param weaponRows 武器の表の行
- * @returns 見出しの行と攻撃の行
+ * @returns 攻撃の見出しのかたまり
  */
-function attackBlock(weaponRows: readonly WeaponRow[]): string[] {
-  return [
-    paletteHeadingLine('攻撃'),
-    ...weaponRows.flatMap(weaponAttackLines),
-    `${checkPart(ATTACK_DICE, DEFAULT_DIFFICULTY)} 命中判定`,
-    `C(${DAMAGE_TEMPLATE}) ダメージ`,
-  ];
+function attackBlock(weaponRows: readonly WeaponRow[]): PaletteBlock {
+  return {
+    heading: '攻撃',
+    lines: [
+      ...weaponRows.flatMap(weaponAttackLines),
+      `${checkPart(ATTACK_DICE, DEFAULT_DIFFICULTY)} 命中判定`,
+      `C(${DAMAGE_TEMPLATE}) ダメージ`,
+    ],
+  };
 }
 
 /**
@@ -162,8 +167,8 @@ function attackBlock(weaponRows: readonly WeaponRow[]): string[] {
  * @param row 武器の表の行
  * @returns 攻撃の行
  */
-function weaponAttackLines({ weapon, rowName }: WeaponRow): string[] {
-  const cell = (column: string) => pathReferenceTo(weaponCellPath(rowName, column));
+function weaponAttackLines({ value: weapon, headingName: rowName }: WeaponRow): string[] {
+  const cell = (column: string) => pathReferenceTo(fieldPathOf(WEAPON_SECTION_NAME, rowName, column));
   const name = markedName(rowName);
   const lines: string[] = [];
   if (weapon.accuracy.trim() !== '') {

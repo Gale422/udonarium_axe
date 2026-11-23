@@ -2,9 +2,9 @@
  * 中間の形の項目の作り方。
  *
  * どのゲームも知らない、数・文字・長文・リソース・計算の項目を、取り込みの中間の形で作る。
- * 項目の設定を渡したときだけ、設定を付ける。
+ * 項目の設定を渡したときだけ、設定を付ける。表で見せる見出しと、項目までの見出しの道も作る。
  */
-import { ImportedField } from '@axe/domain/character/import/imported-character';
+import { ImportedField, ImportedGroup, ImportedSection } from '@axe/domain/character/import/imported-character';
 import { ImportedFieldSettings } from '@axe/domain/character/import/imported-character-extension';
 
 /**
@@ -74,6 +74,29 @@ export function resourceFieldOf(
     { label, value: current ?? '', kind: 'number', extendedType: { kind: 'resource', max } },
     settings
   );
+}
+
+/**
+ * 表で見せる見出しを作る。中の見出しが表の行になり、その項目が表の列になる。
+ *
+ * @param label 見出しの名前
+ * @param groups 行（中の見出し）
+ * @returns 表で見せる設定を付けた見出し
+ */
+export function tableSectionOf(label: string, groups: ImportedGroup[]): ImportedSection {
+  return { label, settings: { table: true }, groups };
+}
+
+/**
+ * 項目までの、見出しの道を作る。
+ *
+ * @param section 見出しの名前
+ * @param group 中の見出しの名前
+ * @param field 項目の名前
+ * @returns 外側の見出しから項目までの名前の並び
+ */
+export function fieldPathOf(section: string, group: string, field: string): readonly string[] {
+  return [section, group, field];
 }
 
 /**

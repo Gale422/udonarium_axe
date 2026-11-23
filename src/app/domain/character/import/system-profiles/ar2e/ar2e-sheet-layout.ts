@@ -8,6 +8,7 @@ import { markedName } from '@axe/domain/character/import/axe-notation';
 import { ImportedField, ImportedGroup, ImportedSection } from '@axe/domain/character/import/imported-character';
 import { ImportedFieldSettings } from '@axe/domain/character/import/imported-character-extension';
 import { noteFieldOf, numberFieldOf, resourceFieldOf, textFieldOf } from '@axe/domain/character/import/imported-fields';
+import { joinFilled } from '@axe/domain/character/import/joined-text';
 import { AR2E_ABILITIES, AR2E_CHECKS } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
 import { Ar2eCharacter, Ar2eSkill } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-character';
 import {
@@ -196,15 +197,16 @@ function skillSection(skills: readonly SkillHeading[]): ImportedSection {
 export function skillDescriptionOf(skill: Ar2eSkill): string {
   const item = (label: string, text: string) => (text === '' ? '' : `[${label}:${text}]`);
   const cost = COST_SHOWN_AS_NONE.has(skill.cost) ? NO_COST : skill.cost;
-  return [
-    markedName(skill.name) + item('取得元', skill.source) + item('分類', skill.category),
-    item('SL', skill.level) + item('タイミング', skill.timing) + item('判定', skill.check),
-    item('対象', skill.target) + item('射程', skill.range),
-    `[コスト:${cost}]` + item('使用条件', skill.requirement),
-    skill.effect === '' ? '' : `[効果]:${skill.effect}`,
-  ]
-    .filter((line) => line !== '')
-    .join('\n');
+  return joinFilled(
+    [
+      markedName(skill.name) + item('取得元', skill.source) + item('分類', skill.category),
+      item('SL', skill.level) + item('タイミング', skill.timing) + item('判定', skill.check),
+      item('対象', skill.target) + item('射程', skill.range),
+      `[コスト:${cost}]` + item('使用条件', skill.requirement),
+      skill.effect === '' ? '' : `[効果]:${skill.effect}`,
+    ],
+    '\n'
+  );
 }
 
 /**

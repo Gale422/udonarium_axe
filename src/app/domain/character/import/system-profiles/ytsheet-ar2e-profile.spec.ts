@@ -50,7 +50,7 @@ function withStrength(line: string, strength: number): string {
   return line.replace('(n*5)', `(${strength}*5)`);
 }
 
-describe('取り込みの対象（仕様書「取り込みの対象」「ゆとシートの取り込みの対象」）', () => {
+describe('取り込みの対象（仕様書「取り込みの対象」「アリアンロッド2E の取り込みの対象」「ゆとシートの取り込みの対象」）', () => {
   it('アリアンロッド2E の PC のシートを見分け、専用の取り込みで読む', () => {
     expect(isYtsheetAr2eCharacter(baseSheet())).toBe(true);
     expect(parseImportedCharacterJson(baseSheet())?.dicebot).toBe('Arianrhod');
@@ -75,7 +75,7 @@ describe('取り込みの対象（仕様書「取り込みの対象」「ゆと�
   });
 });
 
-describe('取り込んだコマの欄と欄の設定（仕様書「コマのダイスボット」「取り込んだコマの欄」「欄の項目の設定」「欄の設定の書き方」）', () => {
+describe('取り込んだコマの欄と欄の設定（仕様書「アリアンロッド2E のコマのダイスボット」「取り込んだコマの欄」「アリアンロッド2E のコマの欄」「欄の項目の設定」「アリアンロッド2E の欄の項目の設定」「欄の設定の書き方」）', () => {
   let piece: GameCharacter;
   beforeEach(() => (piece = importSheetPiece(baseSheet())));
   afterEach(() => piece.destroy());
@@ -249,7 +249,7 @@ describe('パレットの参照（仕様書「シートの値の扱い」「シ�
   });
 });
 
-describe('パレットのリソース操作（仕様書「受動判定の見出しのかたまり」「リソース操作の見出しのかたまり」「スキルの使う行」）', () => {
+describe('パレットのリソース操作（仕様書「アリアンロッド2E の受動判定の見出しのかたまり」「アリアンロッド2E のリソース操作の見出しのかたまり」「アリアンロッド2E のスキルの使う行」）', () => {
   let piece: GameCharacter;
   let system: GameSystemClass;
   beforeEach(async () => {
@@ -277,7 +277,7 @@ describe('パレットのリソース操作（仕様書「受動判定の見出�
   }
 
   /**
-   * 仕様書「受動判定の見出しのかたまり」「リソース操作の見出しのかたまり」の、リソース操作の行のすべて。
+   * 仕様書「アリアンロッド2E の受動判定の見出しのかたまり」「アリアンロッド2E のリソース操作の見出しのかたまり」の、リソース操作の行のすべて。
    * 架空のキャラクターは HP 60、MP 40、フェイト 4、物理防御力 8、魔法防御力 6。ダイスの目はどれも 3
    */
   const RESOURCE_LINE_CASES: readonly ResourceLineCase[] = [
@@ -406,7 +406,7 @@ describe('パレットのリソース操作（仕様書「受動判定の見出�
   });
 });
 
-describe('パレットのバフ（仕様書「バッドステータスの行」）', () => {
+describe('パレットのバフ（仕様書「アリアンロッド2E のバッドステータスの行」）', () => {
   let piece: GameCharacter;
   let system: GameSystemClass;
   beforeEach(async () => {
@@ -424,7 +424,7 @@ describe('パレットのバフ（仕様書「バッドステータスの行」�
   const buffNamed = (name: string) => piece.buffs.find(name);
 
   /**
-   * 仕様書「バッドステータスの行」の表から書いた、バッドステータスごとの消え方。
+   * 仕様書「アリアンロッド2E のバッドステータスの行」の表から書いた、バッドステータスごとの消え方。
    * 回復のタイミングがアックスの消えるタイミングに合うものは、そのタイミング。合わないものは 'lasting'（外す行で外す）
    */
   const SPEC_BAD_STATUSES: readonly { readonly name: string; readonly ending: BuffTiming | 'lasting' }[] = [
@@ -554,7 +554,7 @@ describe('パレットのバフ（仕様書「バッドステータスの行」�
   });
 });
 
-describe('パレットのダイス（仕様書「判定の見出しのかたまり」「能動判定の見出しのかたまり」。資料「アックスのダイス（bcdice 4.10.0 のアリアンロッド）」）', () => {
+describe('パレットのダイス（仕様書「アリアンロッド2E の判定の見出しのかたまり」「アリアンロッド2E の能動判定の見出しのかたまり」。資料「アックスのダイス（bcdice 4.10.0 のアリアンロッド）」）', () => {
   let piece: GameCharacter;
   /** 目がどれも 3 のダイス */
   let threes: GameSystemClass;

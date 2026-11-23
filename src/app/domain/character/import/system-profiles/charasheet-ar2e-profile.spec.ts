@@ -6,10 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { GameCharacter } from '@axe/domain/character/game-character';
 import { parseImportedCharacterJson } from '@axe/domain/character/import/character-import-format';
 import { ImportedCharacter } from '@axe/domain/character/import/imported-character';
-import {
-  buildCharasheetAr2eCharacter,
-  isCharasheetAr2eCharacter,
-} from '@axe/domain/character/import/system-profiles/charasheet-ar2e-profile';
+import { buildCharasheetDedicatedCharacter } from '@axe/domain/character/import/system-profiles/charasheet-dedicated-profiles';
 import { evaluateCharacterReferences } from '@axe/domain/chat/chat-palette';
 import { baseCharasheet, charasheetWith } from '@axe/testing/charasheet-ar2e/charasheet-ar2e-fixtures';
 import {
@@ -49,9 +46,9 @@ function layoutOf(imported: ImportedCharacter) {
   }));
 }
 
-describe('取り込みの対象（仕様書「取り込みの対象」「キャラクター保管所の取り込みの対象」）', () => {
+describe('取り込みの対象（仕様書「取り込みの対象」「アリアンロッド2E の取り込みの対象」「キャラクター保管所のアリアンロッド2E の取り込みの対象」）', () => {
   it('キャラクター保管所のアリアンロッド2E のシートを見分け、専用の取り込みで読む', () => {
-    expect(isCharasheetAr2eCharacter(baseCharasheet())).toBe(true);
+    expect(buildCharasheetDedicatedCharacter(baseCharasheet())?.dicebot).toBe('Arianrhod');
     const imported = parseImportedCharacterJson(baseCharasheet());
     expect([imported?.sourceFormat, imported?.dicebot]).toEqual(['charasheet', 'Arianrhod']);
   });
@@ -60,15 +57,14 @@ describe('取り込みの対象（仕様書「取り込みの対象」「キャ�
     'ほかのシステム（game が %j）のシートは見分けず、フォーク元の読み取りに回す',
     (game) => {
       const other = charasheetWith(withValues({ game }));
-      expect(isCharasheetAr2eCharacter(other)).toBe(false);
-      expect(buildCharasheetAr2eCharacter(other)).toBeNull();
+      expect(buildCharasheetDedicatedCharacter(other)).toBeNull();
       expect(parseImportedCharacterJson(other)?.sourceFormat).toBe('charasheet');
       expect(parseImportedCharacterJson(other)?.commands).not.toContain('//--- 判定');
     }
   );
 
   it('ゆとシートのアリアンロッド2E のシートは見分けない', () => {
-    expect(isCharasheetAr2eCharacter(baseSheet())).toBe(false);
+    expect(buildCharasheetDedicatedCharacter(baseSheet())).toBeNull();
   });
 
   it('同じキャラクターを書いたゆとシートのシートと、同じパレットと、同じ並びの欄になる', () => {
@@ -79,7 +75,7 @@ describe('取り込みの対象（仕様書「取り込みの対象」「キャ�
   });
 });
 
-describe('取り込んだコマのパレットと欄（仕様書「キャラクター保管所の値の加工」「キャラクター保管所にない値の補い」「キャラクター保管所の右手と左手の合計の仕方」）', () => {
+describe('取り込んだコマのパレットと欄（仕様書「キャラクター保管所のアリアンロッド2E の値の加工」「キャラクター保管所のアリアンロッド2E にない値の補い」「キャラクター保管所のアリアンロッド2E の右手と左手の合計の仕方」）', () => {
   /**
    * パレットのすべての送れる行で、どの参照も、コマの中の値のある項目にちょうど 1 つ当たり、
    * 参照を埋めた後に参照が残らないことを確かめる。

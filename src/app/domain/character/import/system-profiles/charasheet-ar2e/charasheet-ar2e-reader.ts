@@ -1,12 +1,12 @@
 /**
- * キャラクター保管所の読み手。
+ * キャラクター保管所のアリアンロッド2E の読み手。
  *
  * キャラクター保管所の記録を、ルールの言葉のアリアンロッド2E のキャラクターに読み替える。
- * ない値をルールの計算で補い、合計の有無から合計の仕方を決め、スキルの 4 つの表を並べ、所持品の表を文字に並べ、
- * 空の名前を題名に戻す。手が武器を持つかは、手に持つものの見分けで決める。
+ * ない値をルールの計算で補い、合計の有無から合計の仕方を決め、スキルの 4 つの表を並べ、所持品の表を文字に並べる。
+ * 手が武器を持つかは、手に持つものの見分けで決める。
  * 欄の並べ方と、アックスの書き方は持たない。
  */
-import { CharasheetRecord } from '@axe/domain/character/import/charasheet-record';
+import { CharasheetRecord, CharasheetTableRow, isNamedTableRow } from '@axe/domain/character/import/charasheet-record';
 import { readSheetInteger } from '@axe/domain/character/import/sheet-number';
 import {
   AR2E_ABILITIES,
@@ -51,9 +51,6 @@ const SPECIAL_CHECK_KEYS: Readonly<Record<Ar2eSpecialCheckId, { readonly total: 
   alchemy: { total: 'THG8', dice: 'dice_renkin' },
 };
 
-/** シートの表示画面のアドレスの、シートの番号の前の部分 */
-const SHEET_URL_BASE = 'https://charasheet.vampire-blood.net/';
-
 /** 所持品の表の列と、1 行の文字に書く項目の言葉（作成画面の表の見出し） */
 const ITEM_COLUMNS: readonly (readonly [string, string])[] = [
   ['weight', '重量'],
@@ -61,12 +58,9 @@ const ITEM_COLUMNS: readonly (readonly [string, string])[] = [
   ['memo', '効果・備考など'],
 ];
 
-/** 表の 1 行。列の名前（`name`、`timing` など）で、書かれたままの文字を取り出す */
-type TableRow = (column: string) => string;
-
 /** スキルの表の 1 行と、その行の Lv（表によって元の項目が違う） */
 interface SkillRow {
-  readonly row: TableRow;
+  readonly row: CharasheetTableRow;
   readonly level: string;
 }
 
@@ -80,7 +74,7 @@ export function readCharasheetAr2eCharacter(record: CharasheetRecord): Ar2eChara
   const abilities = abilitiesOf(record);
   const battle = battleOf(record);
   return {
-    name: record.isMissing('pc_name') ? record.text('data_title') : record.text('pc_name'),
+    name: record.displayedName(),
     // キャラクター保管所のデータに、色の項目がないため
     color: '',
     resources: {
@@ -98,7 +92,7 @@ export function readCharasheetAr2eCharacter(record: CharasheetRecord): Ar2eChara
     handedness: battle.accuracy.total != null ? 'all' : 'separate',
     skills: skillsOf(record),
     geises: [],
-    connections: namedRowsOf(record, 'cone').map((row): Ar2eConnection => ({
+    connections: record.namedTableRows('cone').map((row): Ar2eConnection => ({
       name: row('name'),
       relation: row('kankei'),
       note: '',
@@ -197,39 +191,6 @@ function handOf(record: CharasheetRecord, part: 'R' | 'L'): Ar2eHand {
 }
 
 /**
- * 表の行を見て、名前があるかを見る。
- *
- * @param row 表の 1 行
- * @returns 名前の列が空でなければ true
- */
-const isNamed = (row: TableRow): boolean => row('name') !== '';
-
-/**
- * 行を足せる表（列ごとの配列の表）の、全部の行を作る。行の数は、名前の列の長さ。
- *
- * @param record キャラクター保管所の記録
- * @param prefix 表の項目名の頭（`skill`、`cone` など）
- * @returns 表の行（表の順）
- */
-function tableRowsOf(record: CharasheetRecord, prefix: string): TableRow[] {
-  return Array.from(
-    { length: record.rowCount(`${prefix}_name`) },
-    (_, index) => (column: string) => record.cellText(`${prefix}_${column}`, index)
-  );
-}
-
-/**
- * 行を足せる表の、名前のある行だけを作る。
- *
- * @param record キャラクター保管所の記録
- * @param prefix 表の項目名の頭
- * @returns 名前のある行（表の順）
- */
-function namedRowsOf(record: CharasheetRecord, prefix: string): TableRow[] {
-  return tableRowsOf(record, prefix).filter(isNamed);
-}
-
-/**
  * スキルの 4 つの表を、作成画面の順（種族スキル、最初のメインクラスのスキル、スキル、一般スキル）に読み、
  * 名前のあるスキルだけを返す。種族スキルの Lv は空、最初のメインクラスのスキルの Lv は `V_mcls_skill_lv`。
  *
@@ -238,11 +199,10 @@ function namedRowsOf(record: CharasheetRecord, prefix: string): TableRow[] {
  */
 function skillsOf(record: CharasheetRecord): Ar2eSkill[] {
   const singleRow =
-    (prefix: string): TableRow =>
+    (prefix: string): CharasheetTableRow =>
     (column) =>
       record.text(`${prefix}_${column}`);
-  const listRows = (prefix: string): SkillRow[] =>
-    tableRowsOf(record, prefix).map((row) => ({ row, level: row('lv') }));
+  const listRows = (prefix: string): SkillRow[] => record.tableRows(prefix).map((row) => ({ row, level: row('lv') }));
   const rows: SkillRow[] = [
     // 種族スキルには Lv の列がない（作成画面に「★」と出るだけ）ため
     { row: singleRow('shuzoku_skill'), level: '' },
@@ -250,7 +210,7 @@ function skillsOf(record: CharasheetRecord): Ar2eSkill[] {
     ...listRows('skill'),
     ...listRows('ippanskill'),
   ];
-  return rows.filter(({ row }) => isNamed(row)).map(skillOf);
+  return rows.filter(({ row }) => isNamedTableRow(row)).map(skillOf);
 }
 
 /**
@@ -284,7 +244,8 @@ function skillOf({ row, level }: SkillRow): Ar2eSkill {
  * @returns 携行品・所持品の文字
  */
 function itemsOf(record: CharasheetRecord): string {
-  return namedRowsOf(record, 'item')
+  return record
+    .namedTableRows('item')
     .map(
       (row) =>
         row('name') +
@@ -318,6 +279,6 @@ function profileOf(record: CharasheetRecord): Ar2eProfile {
     guild: '',
     note: record.text('pc_making_memo'),
     // キャラクター保管所のデータにはアドレスがなく、このアドレスが、そのシートの表示画面のため
-    sheetUrl: record.isMissing('data_id') ? '' : `${SHEET_URL_BASE}${record.text('data_id')}`,
+    sheetUrl: record.viewUrl(),
   };
 }

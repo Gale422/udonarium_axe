@@ -16,8 +16,17 @@ import {
   referenceTo,
   removeBuffCommand,
   resourceCommand,
-  TARGET_NUMBER,
+  SELF_BUFF_EXAMPLE_LINES,
+  TARGET_BUFF_EXAMPLE_LINES,
 } from '@axe/domain/character/import/axe-notation';
+import {
+  ASK_COMPARISON,
+  comparedBlocksOf,
+  Comparison,
+  PaletteBlock,
+  paletteTextOf,
+} from '@axe/domain/character/import/imported-palette-blocks';
+import { joinFilled } from '@axe/domain/character/import/joined-text';
 import {
   AR2E_BAD_STATUSES,
   AR2E_CHECKS,
@@ -41,34 +50,6 @@ import {
 } from '@axe/domain/character/import/system-profiles/ar2e/reference-names';
 
 const N = AR2E_FIELD_NAMES;
-
-/** パレットの見出しのかたまり。見出しの行の下に行を並べる。空の行は、かたまりの中の区切り */
-interface PaletteBlock {
-  readonly heading: string;
-  readonly lines: readonly string[];
-}
-
-/**
- * 判定で比べる相手。
- *
- * - `ask`: 比べる値を `?` にする。結果の数を見て、使う人が決める
- * - `targetNumber`: 比べる値を `{目標値}` にする。送るときに、チャットから取った目標値に置き換わる
- */
-type Comparison = 'ask' | 'targetNumber';
-
-/** 比べる相手ごとの違い。同じ見出しのかたまりを、この違いだけを変えて作る */
-interface ComparisonForm {
-  /** 判定で比べる値 */
-  readonly value: string;
-  /** ダメージの適用で、ダメージとして読む量。空なら、使う人が書き足す */
-  readonly damage: string;
-}
-
-/** 比べる相手ごとの違い */
-const COMPARISON_FORMS: Readonly<Record<Comparison, ComparisonForm>> = {
-  ask: { value: '?', damage: '' },
-  targetNumber: { value: TARGET_NUMBER, damage: TARGET_NUMBER },
-};
 
 /** 行の手ごとの、行の終わりに付ける手の書き方 */
 const HAND_MARKS: Readonly<Record<AttackHand, string>> = { right: '(右手)', left: '(左手)', total: '' };
@@ -106,17 +87,14 @@ const TICKS_BY_HP_LOSS_TIMING: Readonly<Record<Ar2eHpLossTiming, AxeBuffTiming>>
  * @returns チャットパレットの文
  */
 export function writeAr2ePalette(skills: readonly SkillHeading[], attacks: AttackPlan): string {
-  const blocks: PaletteBlock[] = [
-    checkBlock('判定', 'ask'),
-    checkBlock('判定（目標値）', 'targetNumber'),
-    passiveBlock('受動判定', 'ask'),
-    passiveBlock('受動判定（目標値）', 'targetNumber'),
+  return paletteTextOf([
+    ...comparedBlocksOf('判定', checkLines),
+    ...comparedBlocksOf('受動判定', passiveLines),
     resourceBlock(),
     buffBlock(),
     activeBlock(attacks),
     ...(skills.length > 0 ? [skillBlock(skills, attacks)] : []),
-  ];
-  return blocks.map((block) => [paletteHeadingLine(block.heading), ...block.lines].join('\n')).join('\n\n');
+  ]);
 }
 
 /**
@@ -138,7 +116,7 @@ function rollOf(dice: string, value: string): string {
  * @returns 比べる部分を付けた振り方
  */
 function comparedRoll(roll: string, comparison: Comparison): string {
-  return `${roll}>=${COMPARISON_FORMS[comparison].value}`;
+  return `${roll}>=${comparison.value}`;
 }
 
 /**
@@ -188,40 +166,32 @@ function checkLabel(check: Ar2eCheck): string {
 }
 
 /**
- * 判定の見出しのかたまりを作る。判定ごとに、比べる部分を付けた振り方と、判定の行の名前を並べる。
+ * 判定の見出しのかたまりの行を作る。判定ごとに、比べる部分を付けた振り方と、判定の行の名前を並べる。
  *
- * @param heading 見出し
  * @param comparison 比べる相手
- * @returns 判定の見出しのかたまり
+ * @returns 判定の行
  */
-function checkBlock(heading: string, comparison: Comparison): PaletteBlock {
-  return {
-    heading,
-    lines: AR2E_CHECKS.map((check) => `${comparedRoll(checkRoll(check), comparison)} ${checkLabel(check)}`),
-  };
+function checkLines(comparison: Comparison): string[] {
+  return AR2E_CHECKS.map((check) => `${comparedRoll(checkRoll(check), comparison)} ${checkLabel(check)}`);
 }
 
 /**
- * 受動判定の見出しのかたまりを作る。回避判定の行と、物理・魔法・貫通のダメージの適用の行を並べる。
+ * 受動判定の見出しのかたまりの行を作る。回避判定の行と、物理・魔法・貫通のダメージの適用の行を並べる。
  *
  * ダメージの適用は、比べる相手のダメージとして読む量を使う。量が空なら、使う人がダメージを書き足す形になる。
  *
- * @param heading 見出し
  * @param comparison 比べる相手
- * @returns 受動判定の見出しのかたまり
+ * @returns 受動判定の行
  */
-function passiveBlock(heading: string, comparison: Comparison): PaletteBlock {
-  const { damage } = COMPARISON_FORMS[comparison];
-  const appliedTo = (defense: string) => resourceCommand(N.hp, `-(${damage}-${referenceTo(defense)})`);
-  return {
-    heading,
-    lines: [
-      `${comparedRoll(EVASION_ROLL, comparison)} 回避判定`,
-      `${appliedTo(N.physicalDefense)} 物理ダメージ適用`,
-      `${appliedTo(N.magicalDefense)} 魔法ダメージ適用`,
-      `${resourceCommand(N.hp, `-${damage}`)} 貫通ダメージ適用`,
-    ],
-  };
+function passiveLines(comparison: Comparison): string[] {
+  const { amount } = comparison;
+  const appliedTo = (defense: string) => resourceCommand(N.hp, `-(${amount}-${referenceTo(defense)})`);
+  return [
+    `${comparedRoll(EVASION_ROLL, comparison)} 回避判定`,
+    `${appliedTo(N.physicalDefense)} 物理ダメージ適用`,
+    `${appliedTo(N.magicalDefense)} 魔法ダメージ適用`,
+    `${resourceCommand(N.hp, `-${amount}`)} 貫通ダメージ適用`,
+  ];
 }
 
 /**
@@ -256,15 +226,11 @@ function buffBlock(): PaletteBlock {
   return {
     heading: 'バフ操作',
     lines: [
-      '&!バフ名/項目/+/量/R数 値を動かすバフ',
-      '&バフ名/効果/R数 覚え書きのバフ',
-      '&バフ名- バフを外す',
+      ...SELF_BUFF_EXAMPLE_LINES,
       '&*デバフ- バッドステータスをすべて外す',
       '&*- バフとバッドステータスをすべて外す',
       '',
-      't&!バフ名/項目/+/量/R数 対象に値を動かすバフ',
-      't&バフ名/効果/R数 対象に覚え書きのバフ',
-      't&バフ名- 対象のバフを外す',
+      ...TARGET_BUFF_EXAMPLE_LINES,
       '',
       ...AR2E_BAD_STATUSES.map(badStatusLine),
       '',
@@ -411,7 +377,7 @@ function useLines(skill: Ar2eSkill, attacks: AttackPlan): string[] {
   const cost = skill.costPoints != null && skill.costPoints >= 1 ? resourceCommand(N.mp, `-${skill.costPoints}`) : '';
   return skillRollsOf(skill, attacks)
     .filter((roll) => roll.roll !== '' || cost !== '')
-    .map((roll) => [roll.roll, `${name}${roll.hand}`, cost].filter((part) => part !== '').join(' '));
+    .map((roll) => joinFilled([roll.roll, `${name}${roll.hand}`, cost], ' '));
 }
 
 /**
@@ -431,5 +397,5 @@ function skillRollsOf(skill: Ar2eSkill, attacks: AttackPlan): readonly SkillRoll
     return attacks.accuracy.map((line) => ({ roll: accuracyRoll(line.hand), hand: HAND_MARKS[line.hand] }));
   }
   const roll = check.kind === 'evasion' ? EVASION_ROLL : checkRoll(ar2eCheckOf(check.check));
-  return [{ roll: comparedRoll(roll, 'ask'), hand: '' }];
+  return [{ roll: comparedRoll(roll, ASK_COMPARISON), hand: '' }];
 }

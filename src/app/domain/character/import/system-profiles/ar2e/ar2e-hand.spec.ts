@@ -10,7 +10,7 @@ import { ar2eHandOf, Ar2eHeldItem } from '@axe/domain/character/import/system-pr
  */
 const held = (item: Partial<Ar2eHeldItem>): Ar2eHeldItem => ({ name: '', type: '', attack: null, ...item });
 
-describe('手に持つものの読み方（仕様書「手に持つものの読み方」「「なし」の書き方」）', () => {
+describe('アリアンロッド2E の手に持つものの読み方（仕様書「アリアンロッド2E の手に持つものの読み方」「アリアンロッド2E の「なし」の書き方」）', () => {
   it.each([
     ['種別が盾でない字', held({ name: 'ロングソード', type: '片手剣', attack: 6 })],
     ['種別が盾でない字で、攻撃の値がない', held({ name: '試しの杖', type: '杖' })],

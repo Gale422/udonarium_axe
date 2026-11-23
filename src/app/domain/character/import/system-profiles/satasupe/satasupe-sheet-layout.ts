@@ -12,8 +12,10 @@ import {
   noteFieldOf,
   numberFieldOf,
   resourceFieldOf,
+  tableSectionOf,
   textFieldOf,
 } from '@axe/domain/character/import/imported-fields';
+import { joinFilled } from '@axe/domain/character/import/joined-text';
 import {
   SatasupeBelonging,
   SatasupeBelongingPlace,
@@ -220,11 +222,10 @@ function hideoutSection(character: SatasupeCharacter, hideout: SatasupeBelonging
  * @returns 武器の欄。行がなければ、中の見出しのない欄
  */
 function weaponSection(weaponRows: readonly WeaponRow[]): ImportedSection {
-  return {
-    label: WEAPON_SECTION_NAME,
-    settings: { table: true },
-    groups: weaponRows.map(({ weapon, rowName }) => ({
-      label: rowName,
+  return tableSectionOf(
+    WEAPON_SECTION_NAME,
+    weaponRows.map(({ value: weapon, headingName }) => ({
+      label: headingName,
       fields: [
         textFieldOf(N.weaponAccuracy, weapon.accuracy.trim()),
         textFieldOf(N.weaponDamage, damageFormulaOf(weapon.damage)),
@@ -232,8 +233,8 @@ function weaponSection(weaponRows: readonly WeaponRow[]): ImportedSection {
         numberFieldOf(N.weaponCritical, weapon.critical),
         textFieldOf(N.weaponNotes, weapon.notes),
       ],
-    })),
-  };
+    }))
+  );
 }
 
 /**
@@ -348,17 +349,6 @@ function slotTextOf(belonging: SatasupeBelonging): string {
 function karmaPartText(part: SatasupeKarmaPart): string {
   const usage = joinFilled([labeled('使用', part.use), labeled('対象', part.target), labeled('判定', part.check)], ' ');
   return joinFilled([part.name, usage, labeled('効果', part.effect)], '\n');
-}
-
-/**
- * 空でない文字だけを、区切りでつなぐ。
- *
- * @param parts 文字の並び
- * @param separator 区切り
- * @returns つないだ文字。全部空なら空
- */
-function joinFilled(parts: readonly string[], separator: string): string {
-  return parts.filter((part) => part !== '').join(separator);
 }
 
 /**

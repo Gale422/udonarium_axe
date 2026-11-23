@@ -10,7 +10,7 @@ import {
   timingOf,
 } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
 
-/** 仕様書「スキルのタイミングの分け方」の、決まったタイミング（その並び） */
+/** 仕様書「アリアンロッド2E のスキルのタイミングの分け方」の、決まったタイミング（その並び） */
 const SPEC_TIMINGS = [
   'パッシブ',
   'メイキング',
@@ -33,7 +33,7 @@ const SPEC_TIMINGS = [
   'アイテム',
 ];
 
-/** 仕様書「判定が判定の選択肢のスキルの使う行」「判定が命中判定のスキルの使う行」の、判定の選択肢と、そのダイスを振る判定 */
+/** 仕様書「アリアンロッド2E の判定が判定の選択肢のスキルの使う行」「アリアンロッド2E の判定が命中判定のスキルの使う行」の、判定の選択肢と、そのダイスを振る判定 */
 const SPEC_SKILL_CHECKS: readonly (readonly [string, Ar2eSkillCheck])[] = [
   ['筋力', { kind: 'check', check: 'str' }],
   ['器用', { kind: 'check', check: 'dex' }],
@@ -49,7 +49,7 @@ const SPEC_SKILL_CHECKS: readonly (readonly [string, Ar2eSkillCheck])[] = [
   ['命中判定', { kind: 'accuracy' }],
 ];
 
-describe('スキルのタイミングの分け方', () => {
+describe('アリアンロッド2E のスキルのタイミングの分け方', () => {
   it('タイミングが空なら、効果参照', () => {
     expect(timingOf('')).toBe('効果参照');
   });
@@ -80,7 +80,7 @@ describe('スキルのタイミングの分け方', () => {
   });
 });
 
-describe('スキルの判定の分け方（仕様書「スキルの使う行」）', () => {
+describe('スキルの判定の分け方（仕様書「アリアンロッド2E のスキルの使う行」）', () => {
   it('判定の選択肢は、どれも、そのダイスを振る判定（仕様書の 12 個すべて）', () => {
     for (const [text, check] of SPEC_SKILL_CHECKS) expect(skillCheckOf(text), text).toEqual(check);
   });
@@ -91,7 +91,7 @@ describe('スキルの判定の分け方（仕様書「スキルの使う行」�
   });
 });
 
-describe('アリアンロッド2E の判定の一覧（仕様書「判定の見出しのかたまり」）', () => {
+describe('アリアンロッド2E の判定の一覧（仕様書「アリアンロッド2E の判定の見出しのかたまり」）', () => {
   it('能力値の判定 7 つの後に、特殊な判定 8 つ', () => {
     expect(AR2E_CHECKS.map((check) => check.name)).toEqual([
       '筋力',
