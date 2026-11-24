@@ -1,6 +1,6 @@
 // 参照の名前の単体テスト。
 // 決まった項目の名前と、スキルの置き場（タイミングの見出しと項目の名前）を確かめる。
-import { AR2E_TIMINGS, ar2eCheckOf } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
+import { ar2eCheckOf } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
 import { Ar2eSkill } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-character';
 import {
   checkFieldNames,
@@ -57,7 +57,7 @@ describe('決まった項目の名前（仕様書「アリアンロッド2E の�
 });
 
 describe('アリアンロッド2E のスキルのタイミングの見出し', () => {
-  it('見出しの並びは、決まったタイミング（その順）→ 不明 →「―」などの書き方 → それ以外（出てきた順）', () => {
+  it('見出しは、出てきた順。メイキングだけは不明、パッシブ／メイキングはパッシブ、空は効果参照', () => {
     const headings = placed(
       skill('A', '自由1'),
       skill('G', 'メイキング'),
@@ -67,34 +67,31 @@ describe('アリアンロッド2E のスキルのタイミングの見出し', (
       skill('E', '自由2'),
       skill('F', '')
     ).map(([heading]) => heading);
-    expect(headings).toEqual(['メジャー', '効果参照', 'パッシブ', '不明', '―', '自由1', '自由2']);
+    expect(headings).toEqual(['自由1', '不明', 'メジャー', '―', 'パッシブ', '自由2', '効果参照']);
   });
 
   it.each(['―', 'ー', '-'])(
-    '「なし」の書き方「%s」のタイミングは、決まったタイミングの後、それ以外の前（仕様書「アリアンロッド2E の「なし」の書き方」）',
+    '「なし」の書き方「%s」のタイミングも、その名前の見出しになる（仕様書「アリアンロッド2E の「なし」の書き方」）',
     (none) => {
-      const headings = placed(skill('A', '自由1'), skill('B', none), skill('C', 'メジャー')).map(
-        ([heading]) => heading
-      );
-      expect(headings).toEqual(['メジャー', none, '自由1']);
+      expect(placed(skill('A', none), skill('B', none))).toEqual([[none, ['A', 'B']]]);
     }
   );
 
-  it('決まったタイミングの見出しは、シートの順に関わらず、決まったタイミングの並び（18 個すべて）の後に不明', () => {
-    const reversed = [...AR2E_TIMINGS].reverse().map((timing, index) => skill(`S${index}`, timing));
-    const headings = placed(skill('U', 'メイキング'), ...reversed).map(([heading]) => heading);
-    expect(headings).toEqual([...AR2E_TIMINGS, '不明']);
-  });
-
   it('見出しの中のスキルは、シートの順', () => {
     expect(placed(skill('B', 'メジャー'), skill('A', 'メジャー'))).toEqual([['メジャー', ['B', 'A']]]);
+  });
+
+  it('メイキングと並べて書いた書かれたままのタイミングは、メイキングを除いた部分の見出しにまとまる', () => {
+    expect(
+      placed(skill('A', 'パッシヴ/メイキング'), skill('B', 'パッシヴ'), skill('C', 'メイキング／パッシヴ'))
+    ).toEqual([['パッシヴ', ['A', 'B', 'C']]]);
   });
 
   it('書かれたままのタイミングは、参照で読める名前に直し、直した名前が同じなら 1 つにまとめる', () => {
     expect(placed(skill('A', 'Ｘタイミング'), skill('B', 'Xタイミング'))).toEqual([['Xタイミング', ['A', 'B']]]);
   });
 
-  it('書かれたままのタイミングも、直した名前が決まったタイミングや不明と同じなら、その見出しにまとまり、その位置に並ぶ', () => {
+  it('書かれたままのタイミングも、直した名前が決まったタイミングや不明と同じなら、その見出しにまとまる', () => {
     expect(
       placed(
         skill('A', '―'),
@@ -104,15 +101,9 @@ describe('アリアンロッド2E のスキルのタイミングの見出し', (
         skill('E', 'メイキング')
       )
     ).toEqual([
+      ['―', ['A']],
       ['DRの直前', ['B', 'D']],
       ['不明', ['C', 'E']],
-      ['―', ['A']],
-    ]);
-    expect(placed(skill('A', '自由'), skill('B', '―'), skill('C', '不明'), skill('D', 'ＤＲの直前'))).toEqual([
-      ['DRの直前', ['D']],
-      ['不明', ['C']],
-      ['―', ['B']],
-      ['自由', ['A']],
     ]);
   });
 });

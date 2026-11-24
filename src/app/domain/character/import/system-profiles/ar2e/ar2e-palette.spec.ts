@@ -1,9 +1,14 @@
 // パレットの案の単体テスト。
-// スキルの置き場と攻撃の組み合わせから書いた、チャットパレットの文を確かめる。
-import { writeAr2ePalette } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-palette';
+// スキルの置き場と攻撃の組み合わせから作った、チャットパレットの見出しのかたまりを確かめる。
+import { PaletteBlock, paletteTextOf } from '@axe/domain/character/import/imported-palette-blocks';
+import {
+  AR2E_SKILL_BLOCK_HEADING,
+  ar2ePaletteBlocksOf,
+} from '@axe/domain/character/import/system-profiles/ar2e/ar2e-palette';
 import { planAttacks } from '@axe/domain/character/import/system-profiles/ar2e/attack-plan';
 import { placeSkills } from '@axe/domain/character/import/system-profiles/ar2e/reference-names';
 import { paletteCommandGroups } from '@axe/domain/chat/palette-rows';
+import { blockTextsOf } from '@axe/testing/sheet-import/palette-block-texts';
 import { SheetChange } from '@axe/testing/sheet-import/sheet-changes';
 import {
   ar2eCharacterOf,
@@ -18,15 +23,23 @@ import {
 } from '@axe/testing/ytsheet-ar2e/ytsheet-ar2e-fixtures';
 
 /**
- * 架空のシートを変え、チャットパレットの文を書く。
+ * 架空のシートを変え、チャットパレットの見出しのかたまりを作る。
+ *
+ * @param changes 架空のシートを変える道具（かける順）
+ * @returns 見出しのかたまり（作った順）
+ */
+const blocksOf = (...changes: SheetChange[]): PaletteBlock[] => {
+  const character = ar2eCharacterOf(sheetWith(...changes));
+  return ar2ePaletteBlocksOf(placeSkills(character.skills), planAttacks(character.hands, character.handedness));
+};
+
+/**
+ * 架空のシートを変え、チャットパレットの見出しのかたまりを、作った順に並べて文にする。
  *
  * @param changes 架空のシートを変える道具（かける順）
  * @returns チャットパレットの文
  */
-const paletteOf = (...changes: SheetChange[]): string => {
-  const character = ar2eCharacterOf(sheetWith(...changes));
-  return writeAr2ePalette(placeSkills(character.skills), planAttacks(character.hands, character.handedness));
-};
+const paletteOf = (...changes: SheetChange[]): string => paletteTextOf(blocksOf(...changes));
 
 /**
  * パレットから、見出しの下の送れる行を取り出す。見出しと空行は、アプリのパレットの欄と同じ見分け方（`paletteCommandGroups`）で分ける。
@@ -92,6 +105,9 @@ const BASE_PALETTE = `//--- 判定
 {攻撃ダイス}D6+{左手攻撃力} ダメージ≪試しの短剣≫(左手)
 
 //--- _/_/_/_/_/スキル_/_/_/_/_/
+//--- 【パッシブ】
+{スキル/パッシブ/トレーニング:筋力}
+
 //--- 【セットアップ】
 {スキル/セットアップ/テストブースト}
 ≪テストブースト≫ :MP-5LZ
@@ -105,9 +121,6 @@ const BASE_PALETTE = `//--- 判定
 
 //--- 【DRの直後】
 {スキル/DRの直後/テストガード}
-
-//--- 【パッシブ】
-{スキル/パッシブ/トレーニング:筋力}
 
 //--- 【アイテム】
 {スキル/アイテム/テストアイテム}
@@ -150,14 +163,15 @@ t&バフ名- 対象のバフを外す
 &衰弱- 衰弱の回復`;
 
 describe('取り込んだコマのチャットパレット（仕様書「取り込んだコマのチャットパレット」「アリアンロッド2E のコマのチャットパレット」「アリアンロッド2E の判定の見出しのかたまり」「アリアンロッド2E の受動判定の見出しのかたまり」「アリアンロッド2E のリソース操作の見出しのかたまり」「アリアンロッド2E のバフ操作の見出しのかたまり」「アリアンロッド2E のバッドステータスの行」「アリアンロッド2E のパレットのスキルの見出しのかたまり」「アリアンロッド2E のスキルの説明の行」）', () => {
-  it('架空のキャラクターのパレットは、仕様書のとおりの形', () => {
-    expect(paletteOf()).toBe(BASE_PALETTE);
+  it('架空のキャラクターのパレットは、仕様書のとおりの見出しのかたまりと行（かたまりの並びは比べない）', () => {
+    const blocks = blocksOf();
+    const headings = blocks.map((block) => block.heading);
+    expect(blockTextsOf(paletteTextOf(blocks), headings)).toEqual(blockTextsOf(BASE_PALETTE, headings));
   });
 
   it('スキルが 1 つもなければ、スキルの見出しのかたまりを作らない', () => {
-    const palette = paletteOf(withSkills());
-    expect(palette).not.toContain('スキル');
-    expect(palette).toContain('ダメージ≪試しの短剣≫(左手)\n\n//--- リソース操作\n');
+    expect(blocksOf(withSkills()).map((block) => block.heading)).not.toContain(AR2E_SKILL_BLOCK_HEADING);
+    expect(paletteOf(withSkills())).not.toContain('スキル');
   });
 });
 

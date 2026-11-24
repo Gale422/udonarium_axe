@@ -135,18 +135,19 @@ export function paletteLinesOf(piece: GameCharacter): string[] {
 }
 
 /**
- * パレットの送れる行のうち、書き出しが同じ最初の行を探す。
+ * パレットの送れる行のうち、書き出しが同じ行を 1 つ探す。
  *
  * @param piece コマ
  * @param start 行の書き出し
  * @returns 見つかった行
- * @throws {Error} 書き出しが同じ行がないとき
+ * @throws {Error} 書き出しが同じ行がないときと、2 つ以上あるとき
  * @throws {TypeError} コマにチャットパレットがないとき
  */
 export function lineStartingWith(piece: GameCharacter, start: string): string {
-  const line = paletteLinesOf(piece).find((candidate) => candidate.startsWith(start));
-  if (!line) throw new Error(`パレットにない: ${start}`);
-  return line;
+  const lines = paletteLinesOf(piece).filter((candidate) => candidate.startsWith(start));
+  if (lines.length === 0) throw new Error(`パレットにない: ${start}`);
+  if (lines.length > 1) throw new Error(`書き出しが同じ行が ${lines.length} 行ある: ${start}`);
+  return lines[0];
 }
 
 /**

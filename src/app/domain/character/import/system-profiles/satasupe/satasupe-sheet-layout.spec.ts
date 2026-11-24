@@ -1,5 +1,5 @@
 // サタスペの欄の案の単体テスト。
-// サタスペのキャラクターと物の置き場から、コマの見出し・項目・設定を並べる処理を確かめる。
+// サタスペのキャラクターと物の置き場から、コマの見出し・項目・設定を作る処理を確かめる。
 import { ImportedField, ImportedSection } from '@axe/domain/character/import/imported-character';
 import { planBelongings } from '@axe/domain/character/import/system-profiles/satasupe/belonging-places';
 import { weaponRowsOf } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-reference-names';
@@ -8,10 +8,10 @@ import { satasupeCharacterOf, satasupeSheet } from '@axe/testing/appspot-satasup
 import { SheetChange, withValueAt } from '@axe/testing/sheet-import/sheet-changes';
 
 /**
- * 架空のシートに変える道具をかけて、欄を並べる。
+ * 架空のシートに変える道具をかけて、欄を作る。
  *
  * @param changes 変える道具
- * @returns 欄の並び
+ * @returns 欄（作った順）
  */
 const layout = (...changes: SheetChange[]): ImportedSection[] => {
   const character = satasupeCharacterOf(satasupeSheet(...changes));
@@ -41,25 +41,19 @@ const sectionOf = (sections: readonly ImportedSection[], label: string): Importe
 const pairsOf = (fields: readonly ImportedField[]) => fields.map((field) => `${field.label}=${field.value}`);
 
 describe('サタスペのコマの欄（仕様書「サタスペのコマの欄」）', () => {
-  it('欄の並びは、リソース、能力値、装備品、乗物、アジト、武器、カルマ、状態、プロフィール', () => {
-    expect(layout().map((section) => section.label)).toEqual([
-      'リソース',
-      '能力値',
-      '装備品',
-      '乗物',
-      'アジト',
-      '武器',
-      'カルマ',
-      '状態',
-      'プロフィール',
-    ]);
+  it('作る欄は、リソース、能力値、装備品、乗物、アジト、武器、カルマ、状態、プロフィール（並びは比べない）', () => {
+    expect(
+      layout()
+        .map((section) => section.label)
+        .sort()
+    ).toEqual(['リソース', '能力値', '装備品', '乗物', 'アジト', '武器', 'カルマ', '状態', 'プロフィール'].sort());
   });
 
   it('乗物、武器、カルマがなければ、その欄を作らない', () => {
     const labels = layout(withValueAt('vehicles', []), withValueAt('weapons', []), withValueAt('karma', [])).map(
       (section) => section.label
     );
-    expect(labels).toEqual(['リソース', '能力値', '装備品', 'アジト', '状態', 'プロフィール']);
+    expect([...labels].sort()).toEqual(['リソース', '能力値', '装備品', 'アジト', '状態', 'プロフィール'].sort());
   });
 
   it('決まった項目は、値がなくても作り、値を空にする', () => {

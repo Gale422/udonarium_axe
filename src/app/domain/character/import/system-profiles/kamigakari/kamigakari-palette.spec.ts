@@ -1,16 +1,27 @@
 // 神我狩のパレットの案の単体テスト。
-// 能動判定の行の並びと特性とタレントの表の行から、パレットの文を書く処理を確かめる。
-import { headingEntriesOf } from '@axe/domain/character/import/axe-notation';
+// 能動判定の行の並びと特性とタレントの表の行から、パレットの見出しのかたまりを作る処理を確かめる。
+import { headingEntriesOf, HeadingEntry } from '@axe/domain/character/import/axe-notation';
+import { paletteTextOf } from '@axe/domain/character/import/imported-palette-blocks';
 import {
   KamigakariAttackKind,
   KamigakariAttackLine,
   KamigakariAttackPlan,
 } from '@axe/domain/character/import/system-profiles/kamigakari/kamigakari-attack-plan';
 import { KamigakariTalent } from '@axe/domain/character/import/system-profiles/kamigakari/kamigakari-character';
-import { writeKamigakariPalette } from '@axe/domain/character/import/system-profiles/kamigakari/kamigakari-palette';
+import { kamigakariPaletteBlocksOf } from '@axe/domain/character/import/system-profiles/kamigakari/kamigakari-palette';
 
 /** 武器のない、能動判定の行の並び */
 const NO_ATTACKS: KamigakariAttackPlan = { accuracy: [], damage: [] };
+
+/**
+ * チャットパレットの見出しのかたまりを、作った順に並べて文にする。
+ *
+ * @param attacks 能動判定の行の並び
+ * @param talentRows 特性とタレントの表の行
+ * @returns チャットパレットの文
+ */
+const paletteOf = (attacks: KamigakariAttackPlan, talentRows: readonly HeadingEntry<KamigakariTalent>[]): string =>
+  paletteTextOf(kamigakariPaletteBlocksOf(attacks, talentRows));
 
 /**
  * 架空の、攻撃の武器 1 本の能動判定の行を作る。
@@ -74,23 +85,25 @@ const blockLines = (palette: string, heading: string): string[] => {
 };
 
 describe('神我狩のコマのチャットパレット（仕様書「神我狩のコマのチャットパレット」）', () => {
-  it('見出しの並びは、判定、判定（目標値）、受動判定、受動判定（目標値）、リソース操作、表、バフ操作、能動判定、特性とタレント', () => {
-    const palette = writeKamigakariPalette(NO_ATTACKS, headingEntriesOf([talent('試しの一撃')]));
-    expect(palette.split('\n').filter((line) => line.startsWith('//--- '))).toEqual([
-      '//--- 判定',
-      '//--- 判定（目標値）',
-      '//--- 受動判定',
-      '//--- 受動判定（目標値）',
-      '//--- リソース操作',
-      '//--- 表',
-      '//--- バフ操作',
-      '//--- 能動判定',
-      '//--- 特性とタレント',
-    ]);
+  it('作る見出しのかたまりは、判定、判定（目標値）、受動判定、受動判定（目標値）、リソース操作、表、バフ操作、能動判定、特性とタレント（並びは比べない）', () => {
+    const palette = paletteOf(NO_ATTACKS, headingEntriesOf([talent('試しの一撃')]));
+    expect([...palette.split('\n').filter((line) => line.startsWith('//--- '))].sort()).toEqual(
+      [
+        '//--- 判定',
+        '//--- 判定（目標値）',
+        '//--- 受動判定',
+        '//--- 受動判定（目標値）',
+        '//--- リソース操作',
+        '//--- 表',
+        '//--- バフ操作',
+        '//--- 能動判定',
+        '//--- 特性とタレント',
+      ].sort()
+    );
   });
 
   it('特性とタレントがなければ、特性とタレントの見出しのかたまりを作らず、バフの残りを減らす行（&R-）はどこにも作らない', () => {
-    const palette = writeKamigakariPalette(NO_ATTACKS, []);
+    const palette = paletteOf(NO_ATTACKS, []);
     expect(palette).not.toContain('//--- 特性とタレント');
     expect(palette).not.toContain('&R-');
   });
@@ -98,7 +111,7 @@ describe('神我狩のコマのチャットパレット（仕様書「神我狩�
 
 describe('神我狩の判定の見出しのかたまり（仕様書「神我狩の判定の見出しのかたまり」）', () => {
   it('能力値ごとに、判定値を足して >= で比べ、? と {目標値} の 2 組にする', () => {
-    const palette = writeKamigakariPalette(NO_ATTACKS, []);
+    const palette = paletteOf(NO_ATTACKS, []);
     const abilities = ['体力', '敏捷', '知性', '精神', '幸運'];
     expect(blockLines(palette, '判定')).toEqual(abilities.map((name) => `2D6+{${name}}>=? 【${name}】判定`));
     expect(blockLines(palette, '判定（目標値）')).toEqual(
@@ -109,7 +122,7 @@ describe('神我狩の判定の見出しのかたまり（仕様書「神我狩�
 
 describe('神我狩の受動判定の見出しのかたまり（仕様書「神我狩の受動判定の見出しのかたまり」）', () => {
   it('回避、抵抗、看破を > で比べ、物理は半減 1 回まで、魔法は半減 3 回までのダメージの適用の行を並べる', () => {
-    const palette = writeKamigakariPalette(NO_ATTACKS, []);
+    const palette = paletteOf(NO_ATTACKS, []);
     expect(blockLines(palette, '受動判定')).toEqual([
       '2D6+{回避}>? 【回避】判定',
       '2D6+{抵抗}>? 【抵抗】判定',
@@ -136,7 +149,7 @@ describe('神我狩の受動判定の見出しのかたまり（仕様書「神�
 });
 
 describe('神我狩のリソース操作、表、バフ操作の見出しのかたまり（仕様書「神我狩のリソース操作の見出しのかたまり」「神我狩の表の見出しのかたまり」「神我狩のバフ操作の見出しのかたまり」）', () => {
-  const palette = writeKamigakariPalette(NO_ATTACKS, []);
+  const palette = paletteOf(NO_ATTACKS, []);
 
   it('リソース操作: 霊力回復、物理超越、生命燃焼（生命燃焼時の生命力は見出しをたどる参照）、概念破壊', () => {
     expect(blockLines(palette, 'リソース操作')).toEqual([
@@ -168,7 +181,7 @@ describe('神我狩のリソース操作、表、バフ操作の見出しのか�
 
 describe('神我狩の能動判定の見出しのかたまり（仕様書「神我狩の能動判定の見出しのかたまり」「能動判定の行の並べ方と振り方」「神我狩のダメージの行の雛形」）', () => {
   it('攻撃の武器がなくても、【命中】【発動】の判定と、物D・魔D のダメージの雛形を置く', () => {
-    expect(blockLines(writeKamigakariPalette(NO_ATTACKS, []), '能動判定')).toEqual([
+    expect(blockLines(paletteOf(NO_ATTACKS, []), '能動判定')).toEqual([
       '2D6+{命中}>=? 【命中】判定',
       '2D6+{発動}>=? 【発動】判定',
       'C(*+{物D}) 物理ダメージ',
@@ -179,7 +192,7 @@ describe('神我狩の能動判定の見出しのかたまり（仕様書「神�
   it('命中判定の行を全部並べてからダメージの行を並べ、武器の行は表のセルを、両手攻撃の行は両手攻撃の値を読む', () => {
     const lines = [weapon('刀'), weapon('杖/改', 'magical'), dual(['刀', '杖/改'])];
     const plan: KamigakariAttackPlan = { accuracy: lines, damage: lines };
-    expect(blockLines(writeKamigakariPalette(plan, []), '能動判定')).toEqual([
+    expect(blockLines(paletteOf(plan, []), '能動判定')).toEqual([
       '2D6+{命中}>=? 【命中】判定',
       '2D6+{発動}>=? 【発動】判定',
       '2D6+{武器/刀/命中値}>=? 命中判定≪刀≫',
@@ -198,7 +211,7 @@ describe('神我狩の能動判定の見出しのかたまり（仕様書「神�
       accuracy: [weapon('弓'), dual(['刀', '弓'], 'magical')],
       damage: [weapon('刀')],
     };
-    expect(blockLines(writeKamigakariPalette(plan, []), '能動判定')).toEqual([
+    expect(blockLines(paletteOf(plan, []), '能動判定')).toEqual([
       '2D6+{命中}>=? 【命中】判定',
       '2D6+{発動}>=? 【発動】判定',
       '2D6+{武器/弓/命中値}>=? 命中判定≪弓≫',
@@ -236,12 +249,12 @@ describe('神我狩の特性とタレントの見出しのかたまり（仕様�
       '≪技≫',
     ],
   ])('%s', (_, values, expected) => {
-    const palette = writeKamigakariPalette(NO_ATTACKS, headingEntriesOf([talent('技', values)]));
+    const palette = paletteOf(NO_ATTACKS, headingEntriesOf([talent('技', values)]));
     expect(blockLines(palette, '特性とタレント')).toEqual([expected]);
   });
 
   it('行の並びは渡した順で、名前は見出しの名前（参照の中の / は逃がす）', () => {
-    const palette = writeKamigakariPalette(
+    const palette = paletteOf(
       NO_ATTACKS,
       headingEntriesOf([talent('技', { source: '' }), talent('A/B', { source: '' })])
     );

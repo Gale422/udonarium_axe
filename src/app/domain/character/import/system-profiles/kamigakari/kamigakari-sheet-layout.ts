@@ -1,7 +1,7 @@
 /**
  * 神我狩の欄の案。
  *
- * 神我狩のキャラクターと表の行から、コマの見出し・項目・設定を、取り込みの中間の形で並べる。
+ * 神我狩のキャラクターと表の行から、コマの見出し・項目・設定を、取り込みの中間の形で作る。
  * 霊紋と感情を一覧の決まった値で作り、主能力値を計算の欄にし、武器・特性とタレント・コネクションを表で見せ、
  * 所持品を所持品ごとの中の見出しにする。
  * パレットと、サイトの項目名は持たない。
@@ -49,13 +49,13 @@ const MOVEMENT_SETTINGS = { unit: 'マス', min: 0 } as const;
 const EQUIPPED_MARK = '○';
 
 /**
- * コマの欄を並べる。中身のない欄は作らない。
+ * コマの欄を作る。中身のない欄は作らない。
  *
  * @param character 神我狩のキャラクター
  * @param weaponRows 武器の表の行
  * @param talentRows 特性とタレントの表の行
  * @param itemRows 所持品の表の行
- * @returns 取り込みの中間の形の欄の並び
+ * @returns 取り込みの中間の形の欄（作った順）
  */
 export function layoutKamigakariSheet(
   character: KamigakariCharacter,

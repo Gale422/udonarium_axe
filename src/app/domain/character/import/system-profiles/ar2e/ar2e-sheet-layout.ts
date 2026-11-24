@@ -1,7 +1,7 @@
 /**
  * 欄の案。
  *
- * アリアンロッド2E のキャラクターとスキルの置き場から、コマの見出し・項目・設定を、取り込みの中間の形で並べる。
+ * アリアンロッド2E のキャラクターとスキルの置き場から、コマの見出し・項目・設定を、取り込みの中間の形で作る。
  * パレットと、サイトの項目名は持たない。
  */
 import { markedName } from '@axe/domain/character/import/axe-notation';
@@ -63,11 +63,11 @@ const COST_SHOWN_AS_NONE: ReadonlySet<string> = new Set(['', '0']);
 const NO_COST = '―';
 
 /**
- * コマの欄を並べる。中身のない欄は作らない。
+ * コマの欄を作る。中身のない欄は作らない。
  *
  * @param character アリアンロッド2E のキャラクター
  * @param skills スキルの置き場
- * @returns 取り込みの中間の形の欄の並び
+ * @returns 取り込みの中間の形の欄（作った順）
  */
 export function layoutAr2eSheet(character: Ar2eCharacter, skills: readonly SkillHeading[]): ImportedSection[] {
   return [

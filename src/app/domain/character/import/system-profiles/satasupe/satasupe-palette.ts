@@ -1,7 +1,7 @@
 /**
  * サタスペのパレットの案。
  *
- * 見出しの並びと行の書き方。判定、リソース操作、攻撃、表、変数の見出しのかたまりを並べる。
+ * 見出しのかたまりと行の書き方。判定、リソース操作、攻撃、表、変数の見出しのかたまりを作る。
  * 判定の行は、重傷で減るダイス数をパレットの変数で、ファンブル値をファンブル率の項目で読む。
  * 武器の攻撃の行は、命中・ダメージ・必殺を、武器の表のセルで読む。
  * 欄の見た目と、サイトの項目名は持たない。
@@ -15,7 +15,7 @@ import {
   singleLineTextOf,
 } from '@axe/domain/character/import/axe-notation';
 import { fieldPathOf } from '@axe/domain/character/import/imported-fields';
-import { PaletteBlock, paletteTextOf } from '@axe/domain/character/import/imported-palette-blocks';
+import { PaletteBlock } from '@axe/domain/character/import/imported-palette-blocks';
 import {
   SATASUPE_ENVIRONMENTS,
   SATASUPE_GIFTS,
@@ -83,19 +83,19 @@ const TABLE_BLOCKS: readonly PaletteBlock[] = [
 ];
 
 /**
- * パレットの文を書く。見出しのかたまりを、判定、リソース操作、攻撃、表、変数の順に、空行で区切って並べる。
+ * パレットの見出しのかたまりを作る。判定、リソース操作、攻撃、表、変数の見出しのかたまりを作る。
  *
  * @param weaponRows 武器の表の行
- * @returns パレットの文
+ * @returns 見出しのかたまり（作った順）
  */
-export function writeSatasupePalette(weaponRows: readonly WeaponRow[]): string {
-  return paletteTextOf([
+export function satasupePaletteBlocksOf(weaponRows: readonly WeaponRow[]): PaletteBlock[] {
+  return [
     checkBlock(),
     resourceBlock(),
     attackBlock(weaponRows),
     ...TABLE_BLOCKS,
     { heading: '変数', lines: [paletteVariableLine(WOUND_VARIABLE_NAME, WOUND_VALUE)] },
-  ]);
+  ];
 }
 
 /**

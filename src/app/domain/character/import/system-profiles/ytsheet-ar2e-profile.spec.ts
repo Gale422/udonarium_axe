@@ -6,6 +6,7 @@ import { buffEffectTimingOf, buffExpires, BuffTiming, buffTimingOf } from '@axe/
 import { DEFAULT_STATUS_AILMENTS } from '@axe/domain/character/builtin-status-ailments';
 import { GameCharacter } from '@axe/domain/character/game-character';
 import { parseImportedCharacterJson } from '@axe/domain/character/import/character-import-format';
+import { AR2E_PIECE_ORDER } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-piece-order';
 import {
   buildYtsheetAr2eCharacter,
   isYtsheetAr2eCharacter,
@@ -86,16 +87,11 @@ describe('取り込んだコマの欄と欄の設定（仕様書「アリアン�
     expect(piece.chatPalette!.dicebot).toBe('Arianrhod');
   });
 
-  it('欄の並び。後ろの「立ち絵位置」と「コマ画像」は、アックスがコマを作るときに足す', () => {
+  it('欄は、並びの設定の順に並び、後ろの「立ち絵位置」と「コマ画像」は、アックスがコマを作るときに足す', () => {
     const sections = piece.detailDataElement!.children.map((section) => section.name);
+    const absent = ['誓約', 'コネクション'];
     expect(sections).toEqual([
-      'リソース',
-      '能力値',
-      '判定',
-      '戦闘',
-      'スキル',
-      '携行品・所持品',
-      'プロフィール',
+      ...AR2E_PIECE_ORDER.sections.filter((name) => !absent.includes(name)),
       '立ち絵位置',
       'コマ画像',
     ]);
@@ -585,7 +581,7 @@ describe('パレットのダイス（仕様書「アリアンロッド2E の判�
 
   it('命中判定は >? で振られ、6 が 2 つでクリティカルになる', async () => {
     const system = withFixedDice(await loadGameSystem('Arianrhod'), [6]);
-    const { roll } = await sendLine(piece, lineStartingWith(piece, '{命中ダイス}D6+{右手命中}>?'), system);
+    const { roll } = await sendLine(piece, lineStartingWith(piece, '{命中ダイス}D6+{右手命中}>? 命中判定'), system);
     expect(roll).toBe('Arianrhod : (2D6+5>?)\n→ 12[6,6]+5\n→ 17\n→ クリティカル(+2D6)');
   });
 

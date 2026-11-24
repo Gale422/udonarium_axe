@@ -318,7 +318,7 @@ describe('サタスペの判定と攻撃と表の行（仕様書「サタスペ�
       satasupeSheet(withValueAt('weapons', [{ name: 'ＡＫ\n47', aim: '7', damage: '5' }]))
     );
     try {
-      const hit = await sendLine(other, lineStartingWith(other, '({攻撃力}'), system);
+      const hit = await sendLine(other, lineStartingWith(other, '({攻撃力}{重傷}+0)R>={武器/AK 47/命中}'), system);
       expect(hit.sent).toBe('(4-0-0+0)R>=7[,1,13] ≪AK 47≫命中判定');
       expect(hit.roll).toContain('難易度7');
       const damage = await sendLine(other, lineStartingWith(other, 'C({武器/AK 47/ダメージ})'), system);
@@ -394,7 +394,7 @@ describe('サタスペのリソース操作の行（仕様書「サタスペの�
     expect(currentOf(piece, '精神点')).toBe(6);
     await sendLine(piece, lineStartingWith(piece, ':精神点-1D6LZ'), system);
     expect(currentOf(piece, '精神点')).toBe(3);
-    const drink = await sendLine(piece, lineStartingWith(piece, 'NPCT'), system);
+    const drink = await sendLine(piece, lineStartingWith(piece, 'NPCT :精神点+1LZ'), system);
     expect(drink.roll).not.toBe('');
     expect(currentOf(piece, '精神点')).toBe(4);
   });

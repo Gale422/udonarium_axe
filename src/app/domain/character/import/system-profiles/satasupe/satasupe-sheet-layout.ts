@@ -2,7 +2,7 @@
  * サタスペの欄の案。
  *
  * サタスペのキャラクターと物の置き場と武器の表の行から、コマの見出し・項目・設定を、
- * 取り込みの中間の形で並べる。置き場所ごとの枠と枠の値、重傷の計算の欄、武器の表を作る。
+ * 取り込みの中間の形で作る。置き場所ごとの枠と枠の値、重傷の計算の欄、武器の表を作る。
  * パレットと、サイトの項目名は持たない。
  */
 import { atOrBelowFormula } from '@axe/domain/character/import/axe-notation';
@@ -54,12 +54,12 @@ const CARGO_GROUP = '荷物';
 const POINTS_SETTINGS = { min: 0, changeEffect: true } as const;
 
 /**
- * コマの欄を並べる。中身のない欄は作らない。
+ * コマの欄を作る。中身のない欄は作らない。
  *
  * @param character サタスペのキャラクター
  * @param plan 物の置き場
  * @param weaponRows 武器の表の行
- * @returns 取り込みの中間の形の欄の並び
+ * @returns 取り込みの中間の形の欄（作った順）
  */
 export function layoutSatasupeSheet(
   character: SatasupeCharacter,

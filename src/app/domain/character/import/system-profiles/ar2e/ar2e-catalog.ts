@@ -1,8 +1,9 @@
 /**
  * アリアンロッド2E の一覧。
  *
- * ルールが決めている固定の一覧と決まった値。能力値、判定、判定の基本のダイス数、スキルのタイミングと判定の分け方、バッドステータス。
- * キャラクターごとの値と、サイトの項目名は持たない。
+ * ルールが決めている固定の一覧と決まった値。能力値、判定、判定の基本のダイス数、スキルの使えるタイミングと取得のタイミング、
+ * 「なし」の書き方、スキルの判定の分け方、バッドステータス。
+ * キャラクターごとの値、サイトの項目名、取り込みの決め事は持たない。
  */
 
 /** 能力値の識別子 */
@@ -85,7 +86,7 @@ export function ar2eCheckOf(id: Ar2eCheckId): Ar2eCheck {
   return AR2E_CHECKS.find((check) => check.id === id)!;
 }
 
-/** スキルを使える、決まったタイミングと、その並び */
+/** スキルを使える、決まったタイミングの一覧 */
 export const AR2E_TIMINGS = [
   '戦闘前',
   'セットアップ',
@@ -111,39 +112,10 @@ export const AR2E_TIMINGS = [
 export type Ar2eTiming = (typeof AR2E_TIMINGS)[number];
 
 /** スキルを取得するタイミング。スキルを使えるタイミングではない */
-const ACQUISITION_TIMING = 'メイキング';
-
-/** タイミングが取得のタイミング（メイキング）だけのときの、分けたタイミング */
-export const AR2E_UNKNOWN_TIMING = '不明';
-
-/** 一覧が名前を決める、分けたタイミング。決まったタイミングか不明 */
-export type Ar2eClassifiedTiming = Ar2eTiming | typeof AR2E_UNKNOWN_TIMING;
+export const AR2E_ACQUISITION_TIMING = 'メイキング';
 
 /** 「なし」の書き方。アリアンロッド2E の表で、何もないことを表す書き方 */
 export const AR2E_NONE_MARKS: ReadonlySet<string> = new Set(['―', 'ー', '-']);
-
-/** タイミングが空のスキルのタイミング */
-const TIMING_WHEN_EMPTY: Ar2eTiming = '効果参照';
-
-/** 「〇〇／メイキング」のような、タイミングを並べた書き方の区切り */
-const TIMING_SEPARATOR = /[／/]/;
-
-/**
- * スキルのタイミングを分ける。
- *
- * 空なら、タイミングが空のスキルのタイミング（効果参照）にする。
- * そうでなければ、「／」か「/」で区切った部分のうち、取得のタイミング（メイキング）と書かれたまま同じでない最初の部分を、
- * 空白も含めて書かれたまま、決まったタイミングと比べる。そのような部分がなければ、不明にする。
- *
- * @param text 書かれたタイミング
- * @returns 決まったタイミングか不明。どちらにも当たらないときは null
- */
-export function timingOf(text: string): Ar2eClassifiedTiming | null {
-  if (text === '') return TIMING_WHEN_EMPTY;
-  const usable = text.split(TIMING_SEPARATOR).find((part) => part !== ACQUISITION_TIMING);
-  if (usable === undefined) return AR2E_UNKNOWN_TIMING;
-  return AR2E_TIMINGS.find((timing) => timing === usable) ?? null;
-}
 
 /**
  * スキルの判定の欄の選択肢のうち、ダイスを振る判定。

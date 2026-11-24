@@ -14,6 +14,24 @@ describe('パレットの見出しのかたまりの並べ方（仕様書「取�
     expect(text).toBe('//--- 判定\n2D6 判定\n\n//--- バフ操作\n&a- 外す\n\nt&a- 対象から外す\n\n//--- 表');
   });
 
+  it('中の見出しのかたまりは、行の下に、同じ形で並べ、中の見出しのかたまりの間も空の行で区切る', () => {
+    const text = paletteTextOf([
+      {
+        heading: 'スキル',
+        lines: [],
+        groups: [
+          { heading: '【メジャー】', lines: ['技1', '技2'] },
+          { heading: '【パッシブ】', lines: ['技3'] },
+        ],
+      },
+      { heading: '表', lines: ['表1'], groups: [{ heading: '中', lines: ['表2'] }] },
+      { heading: 'バフ操作', lines: ['&a- 外す'], groups: [] },
+    ]);
+    expect(text).toBe(
+      '//--- スキル\n//--- 【メジャー】\n技1\n技2\n\n//--- 【パッシブ】\n技3\n\n//--- 表\n表1\n//--- 中\n表2\n\n//--- バフ操作\n&a- 外す'
+    );
+  });
+
   it('かたまりがなければ、空の文', () => {
     expect(paletteTextOf([])).toBe('');
   });

@@ -1,7 +1,7 @@
 /**
  * パレットの案。
  *
- * 見出しの並びと行の書き方。スキルの置き場と攻撃の組み合わせから、チャットパレットの文を書く。キャラクターの値は読まない。
+ * 見出しのかたまりと行の書き方。スキルの置き場と攻撃の組み合わせから、チャットパレットの見出しのかたまりを作る。キャラクターの値は読まない。
  * 欄の見た目と、サイトの項目名は持たない。行は、パレットの変数を使わず、欄を参照する。
  */
 import {
@@ -11,7 +11,6 @@ import {
   debuffCommand,
   markedName,
   maxPathReferenceTo,
-  paletteHeadingLine,
   pathReferenceTo,
   referenceTo,
   removeBuffCommand,
@@ -24,7 +23,6 @@ import {
   comparedBlocksOf,
   Comparison,
   PaletteBlock,
-  paletteTextOf,
 } from '@axe/domain/character/import/imported-palette-blocks';
 import { joinFilled } from '@axe/domain/character/import/joined-text';
 import {
@@ -50,6 +48,10 @@ import {
 } from '@axe/domain/character/import/system-profiles/ar2e/reference-names';
 
 const N = AR2E_FIELD_NAMES;
+
+/** スキルの見出しのかたまりの見出し */
+// 飾りに `=` を使うと、`//--- =…` がパレットの変数（名前 `---`）として読まれるので、`_/` で飾る
+export const AR2E_SKILL_BLOCK_HEADING = '_/_/_/_/_/スキル_/_/_/_/_/';
 
 /** 行の手ごとの、行の終わりに付ける手の書き方 */
 const HAND_MARKS: Readonly<Record<AttackHand, string>> = { right: '(右手)', left: '(左手)', total: '' };
@@ -77,24 +79,24 @@ const TICKS_BY_HP_LOSS_TIMING: Readonly<Record<Ar2eHpLossTiming, AxeBuffTiming>>
 };
 
 /**
- * チャットパレットの文を書く。
+ * チャットパレットの見出しのかたまりを作る。
  *
- * 判定、判定（目標値）、受動判定、受動判定（目標値）、能動判定、スキル、リソース操作、バフ操作の見出しのかたまりを、
- * この順に、空の行を挟んで並べる。スキルの見出しのかたまりは、スキルがあるときだけ置く。
+ * 判定、判定（目標値）、受動判定、受動判定（目標値）、能動判定、スキル、リソース操作、バフ操作の見出しのかたまりを作る。
+ * スキルの見出しのかたまりは、スキルがあるときだけ作る。
  *
  * @param skills スキルの置き場
  * @param attacks 命中判定とダメージの行の組
- * @returns チャットパレットの文
+ * @returns 見出しのかたまり（作った順）
  */
-export function writeAr2ePalette(skills: readonly SkillHeading[], attacks: AttackPlan): string {
-  return paletteTextOf([
+export function ar2ePaletteBlocksOf(skills: readonly SkillHeading[], attacks: AttackPlan): PaletteBlock[] {
+  return [
     ...comparedBlocksOf('判定', checkLines),
     ...comparedBlocksOf('受動判定', passiveLines),
     activeBlock(attacks),
     ...(skills.length > 0 ? [skillBlock(skills, attacks)] : []),
     resourceBlock(),
     buffBlock(),
-  ]);
+  ];
 }
 
 /**
@@ -323,8 +325,8 @@ function weaponMarksOf(line: AttackLine): string {
 }
 
 /**
- * スキルの見出しのかたまりを作る。タイミングの見出しごとに、`【タイミング】` の見出しの行と、
- * スキルごとの説明の行と使う行を並べる。タイミングの見出しの間は、空の行で区切る。
+ * スキルの見出しのかたまりを作る。タイミングの見出しごとに、`【タイミング】` を見出しにした中の見出しのかたまりを作り、
+ * スキルごとの説明の行と使う行を並べる。
  *
  * @param skills スキルの置き場
  * @param attacks 命中判定とダメージの行の組
@@ -332,13 +334,12 @@ function weaponMarksOf(line: AttackLine): string {
  */
 function skillBlock(skills: readonly SkillHeading[], attacks: AttackPlan): PaletteBlock {
   return {
-    // 飾りに `=` を使うと、`//--- =…` がパレットの変数（名前 `---`）として読まれるので、`_/` で飾る
-    heading: '_/_/_/_/_/スキル_/_/_/_/_/',
-    lines: skills.flatMap((heading, index) => [
-      ...(index > 0 ? [''] : []),
-      paletteHeadingLine(`【${heading.name}】`),
-      ...heading.skills.flatMap((placed) => skillLines(heading, placed, attacks)),
-    ]),
+    heading: AR2E_SKILL_BLOCK_HEADING,
+    lines: [],
+    groups: skills.map((heading) => ({
+      heading: `【${heading.name}】`,
+      lines: heading.skills.flatMap((placed) => skillLines(heading, placed, attacks)),
+    })),
   };
 }
 

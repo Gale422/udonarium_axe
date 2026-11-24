@@ -1,10 +1,12 @@
 // サタスペのパレットの案の単体テスト。
 // 武器から、パレットの見出しのかたまりと行を書く処理を確かめる。
+import { paletteTextOf } from '@axe/domain/character/import/imported-palette-blocks';
 import { SatasupeWeapon } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-character';
-import { writeSatasupePalette } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-palette';
+import { satasupePaletteBlocksOf } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-palette';
 import { weaponRowsOf } from '@axe/domain/character/import/system-profiles/satasupe/satasupe-reference-names';
 import { paletteVariableSite } from '@axe/domain/chat/chat-palette';
 import { paletteCommandGroups } from '@axe/domain/chat/palette-rows';
+import { blockTextsOf } from '@axe/testing/sheet-import/palette-block-texts';
 
 /**
  * 武器を作る。
@@ -29,7 +31,8 @@ const weapon = (values: Partial<SatasupeWeapon>): SatasupeWeapon => ({
  * @param weapons 武器（シートの順）
  * @returns パレットの文
  */
-const paletteOf = (weapons: readonly SatasupeWeapon[]): string => writeSatasupePalette(weaponRowsOf(weapons));
+const paletteOf = (weapons: readonly SatasupeWeapon[]): string =>
+  paletteTextOf(satasupePaletteBlocksOf(weaponRowsOf(weapons)));
 
 /** 手で攻撃を書くための雛形の行 */
 const ATTACK_TEMPLATE = ['({攻撃力}{重傷}+0)R>=5[,{ファンブル率},13] 命中判定', 'C(+0) ダメージ'];
@@ -131,8 +134,9 @@ const attackLinesOf = (palette: string): readonly string[] =>
   paletteCommandGroups(palette.split('\n')).find((group) => group.heading === '攻撃')?.lines ?? [];
 
 describe('サタスペのコマのチャットパレット（仕様書「サタスペのコマのチャットパレット」と、その下の見出しのかたまり）', () => {
-  it('判定 → リソース操作 → 攻撃 → 表 → 変数 の順に、空行で区切って、仕様書のとおりの行を並べる', () => {
-    expect(paletteOf(WEAPONS)).toBe(EXPECTED_PALETTE);
+  it('仕様書のとおりの見出しのかたまりと行を作る（かたまりの並びは比べない）', () => {
+    const headings = satasupePaletteBlocksOf(weaponRowsOf(WEAPONS)).map((block) => block.heading);
+    expect(blockTextsOf(paletteOf(WEAPONS), headings)).toEqual(blockTextsOf(EXPECTED_PALETTE, headings));
   });
 
   it('リソースの操作には、すべて LZ を付ける', () => {

@@ -1,5 +1,5 @@
 // 欄の案の単体テスト。
-// キャラクターとスキルの置き場から並べた、コマの見出し・項目・設定を確かめる。
+// キャラクターとスキルの置き場から作った、コマの見出し・項目・設定を確かめる。
 import { ImportedSection } from '@axe/domain/character/import/imported-character';
 import {
   layoutAr2eSheet,
@@ -10,15 +10,23 @@ import { SheetChange, withoutKeys } from '@axe/testing/sheet-import/sheet-change
 import { ar2eCharacterOf, sheetWith, withRows, withSkills } from '@axe/testing/ytsheet-ar2e/ytsheet-ar2e-fixtures';
 
 /**
- * 架空のシートを変え、コマの欄を並べる。
+ * 架空のシートを変え、コマの欄を作る。
  *
  * @param changes 架空のシートを変える道具（かける順）
- * @returns 取り込みの中間の形の欄の並び
+ * @returns 取り込みの中間の形の欄（作った順）
  */
 const layout = (...changes: SheetChange[]): ImportedSection[] => {
   const character = ar2eCharacterOf(sheetWith(...changes));
   return layoutAr2eSheet(character, placeSkills(character.skills));
 };
+
+/**
+ * 名前の並びを、中身だけを比べるために並べ替えた写しにする。
+ *
+ * @param names 名前の並び
+ * @returns 並べ替えた写し
+ */
+const sorted = (names: readonly string[]): string[] => [...names].sort();
 
 /**
  * 欄の並びから、名前で欄を探す。
@@ -50,31 +58,17 @@ const fieldsOf = (sections: ImportedSection[], label: string, group = '基本') 
 };
 
 describe('アリアンロッド2E のコマの欄（仕様書「取り込んだコマの欄」「アリアンロッド2E のコマの欄」）', () => {
-  it('欄の並び。誓約とコネクションは、シートにあるときだけ作る', () => {
-    expect(layout().map((section) => section.label)).toEqual([
-      'リソース',
-      '能力値',
-      '判定',
-      '戦闘',
-      'スキル',
-      '携行品・所持品',
-      'プロフィール',
-    ]);
+  it('作る欄。誓約とコネクションは、シートにあるときだけ作る（欄の並びは比べない）', () => {
+    expect(sorted(layout().map((section) => section.label))).toEqual(
+      sorted(['リソース', '能力値', '判定', '戦闘', 'スキル', '携行品・所持品', 'プロフィール'])
+    );
     const withAll = layout(
       withRows('geis', 'geisNum', [{ Name: '清貧', Cost: '5' }]),
       withRows('connection', 'connectionNum', [{ Name: 'ミナ' }])
     );
-    expect(withAll.map((section) => section.label)).toEqual([
-      'リソース',
-      '能力値',
-      '判定',
-      '戦闘',
-      'スキル',
-      '携行品・所持品',
-      '誓約',
-      'コネクション',
-      'プロフィール',
-    ]);
+    expect(sorted(withAll.map((section) => section.label))).toEqual(
+      sorted(['リソース', '能力値', '判定', '戦闘', 'スキル', '携行品・所持品', '誓約', 'コネクション', 'プロフィール'])
+    );
   });
 
   it('スキルが 1 つもなければ、スキルの欄を作らない', () => {
@@ -182,10 +176,10 @@ describe('アリアンロッド2E のスキルの欄', () => {
   it('中の見出しはタイミングの見出し、項目はスキルごとの長文', () => {
     const skills = sectionOf(layout(), 'スキル');
     expect(skills.groups.map((group) => group.label)).toEqual([
+      'パッシブ',
       'セットアップ',
       'メジャー',
       'DRの直後',
-      'パッシブ',
       'アイテム',
     ]);
     expect(skills.groups.find((group) => group.label === 'パッシブ')?.fields[0]).toEqual({

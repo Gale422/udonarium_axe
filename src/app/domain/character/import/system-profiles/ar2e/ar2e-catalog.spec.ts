@@ -1,5 +1,5 @@
 // アリアンロッド2E の一覧の単体テスト。
-// スキルのタイミングと判定の分け方と、判定の一覧を確かめる。
+// 決まったタイミングの一覧、スキルの判定の分け方、判定の一覧を確かめる。
 import {
   AR2E_CHECKS,
   AR2E_SPECIAL_CHECKS,
@@ -7,10 +7,9 @@ import {
   ar2eCheckOf,
   Ar2eSkillCheck,
   skillCheckOf,
-  timingOf,
 } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
 
-/** 仕様書「アリアンロッド2E のスキルのタイミングの分け方」の、決まったタイミング（その並び） */
+/** 決まったタイミングとして期待する名前 */
 const SPEC_TIMINGS = [
   '戦闘前',
   'セットアップ',
@@ -32,7 +31,7 @@ const SPEC_TIMINGS = [
   'アイテム',
 ];
 
-/** 仕様書「アリアンロッド2E の判定が判定の選択肢のスキルの使う行」「アリアンロッド2E の判定が命中判定のスキルの使う行」の、判定の選択肢と、そのダイスを振る判定 */
+/** 判定の選択肢と、そのダイスを振る判定として期待するもの */
 const SPEC_SKILL_CHECKS: readonly (readonly [string, Ar2eSkillCheck])[] = [
   ['筋力', { kind: 'check', check: 'str' }],
   ['器用', { kind: 'check', check: 'dex' }],
@@ -48,38 +47,9 @@ const SPEC_SKILL_CHECKS: readonly (readonly [string, Ar2eSkillCheck])[] = [
   ['命中判定', { kind: 'accuracy' }],
 ];
 
-describe('アリアンロッド2E のスキルのタイミングの分け方', () => {
-  it('タイミングが空なら、効果参照', () => {
-    expect(timingOf('')).toBe('効果参照');
-  });
-
-  it('決まったタイミングの一覧は、仕様書の 18 個と、その並び', () => {
-    expect(AR2E_TIMINGS).toEqual(SPEC_TIMINGS);
-  });
-
-  it.each(SPEC_TIMINGS)(
-    '決まったタイミング「%s」は、そのタイミング。メイキングを前後に並べても、「／」か「/」の後ろに何が続いても同じ',
-    (timing) => {
-      for (const text of [timing, `${timing}／メイキング`, `メイキング／${timing}`, `メイキング/${timing}/自由`])
-        expect(timingOf(text), text).toBe(timing);
-    }
-  );
-
-  it.each(['メイキング', 'メイキング／メイキング'])('タイミングがメイキングだけの「%s」は、不明', (text) => {
-    expect(timingOf(text)).toBe('不明');
-  });
-
-  it.each([
-    'ﾊﾟｯｼﾌﾞ',
-    'バッシブ',
-    '《カバーリング》',
-    '―',
-    'パッシブ ／メイキング',
-    'メイキング ／パッシブ',
-    'メイキング／パッシヴ',
-    'メイキング／',
-  ])('それ以外の「%s」は、決まったタイミングでも不明でもない（書かれたままのタイミングになる）', (text) => {
-    expect(timingOf(text)).toBeNull();
+describe('アリアンロッド2E の決まったタイミングの一覧（仕様書「アリアンロッド2E のスキルのタイミングの見出しの直す前の名前の決め方」）', () => {
+  it('決まったタイミングの一覧は、仕様書の 18 個', () => {
+    expect([...AR2E_TIMINGS].sort()).toEqual([...SPEC_TIMINGS].sort());
   });
 });
 

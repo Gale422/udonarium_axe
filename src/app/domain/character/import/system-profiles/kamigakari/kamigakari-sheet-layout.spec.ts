@@ -1,5 +1,5 @@
 // 神我狩の欄の案の単体テスト。
-// 神我狩のキャラクターと表の行から、コマの見出し・項目・設定を並べる処理を確かめる。
+// 神我狩のキャラクターと表の行から、コマの見出し・項目・設定を作る処理を確かめる。
 import { headingEntriesOf } from '@axe/domain/character/import/axe-notation';
 import { ImportedField, ImportedSection } from '@axe/domain/character/import/imported-character';
 import { KamigakariCharacter } from '@axe/domain/character/import/system-profiles/kamigakari/kamigakari-character';
@@ -10,10 +10,10 @@ import {
 } from '@axe/testing/charasheet-kamigakari/charasheet-kamigakari-fixtures';
 
 /**
- * キャラクターの欄を並べる。
+ * キャラクターの欄を作る。
  *
  * @param character 神我狩のキャラクター
- * @returns 欄の並び
+ * @returns 欄（作った順）
  */
 const layout = (character: KamigakariCharacter): ImportedSection[] =>
   layoutKamigakariSheet(
@@ -49,27 +49,23 @@ const fieldAt = (sections: readonly ImportedSection[], [section, group, label]: 
     .fields.find((f) => f.label === label)!;
 
 describe('神我狩のコマの欄（仕様書「神我狩のコマの欄」）', () => {
-  it('欄の並びは、リソース、能力値、戦闘能力値、武器、特性とタレント、所持品、コネクション、プロフィール', () => {
-    expect(layout(base()).map((section) => section.label)).toEqual([
-      'リソース',
-      '能力値',
-      '戦闘能力値',
-      '武器',
-      '特性とタレント',
-      '所持品',
-      'コネクション',
-      'プロフィール',
-    ]);
+  it('作る欄は、リソース、能力値、戦闘能力値、武器、特性とタレント、所持品、コネクション、プロフィール（並びは比べない）', () => {
+    expect(
+      layout(base())
+        .map((section) => section.label)
+        .sort()
+    ).toEqual(
+      ['リソース', '能力値', '戦闘能力値', '武器', '特性とタレント', '所持品', 'コネクション', 'プロフィール'].sort()
+    );
   });
 
   it('武器、特性とタレント、所持品、コネクションの欄は、読んだ行がなければ作らない', () => {
     const character = { ...base(), weapons: [], talents: [], items: [], connections: [] };
-    expect(layout(character).map((section) => section.label)).toEqual([
-      'リソース',
-      '能力値',
-      '戦闘能力値',
-      'プロフィール',
-    ]);
+    expect(
+      layout(character)
+        .map((section) => section.label)
+        .sort()
+    ).toEqual(['リソース', '能力値', '戦闘能力値', 'プロフィール'].sort());
   });
 
   it('決まった項目は、値がなくても作り、値を空にする', () => {

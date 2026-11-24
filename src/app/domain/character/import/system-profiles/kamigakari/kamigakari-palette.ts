@@ -1,7 +1,7 @@
 /**
  * 神我狩のパレットの案。
  *
- * 見出しの並びと行の書き方。判定、受動判定、リソース操作、表、バフ操作、能動判定、特性とタレントの見出しのかたまりを並べる。
+ * 見出しのかたまりと行の書き方。判定、受動判定、リソース操作、表、バフ操作、能動判定、特性とタレントの見出しのかたまりを作る。
  * 武器とタレントの行は、値を書き写さず、表のセルを参照で読む。欄の見た目と、サイトの項目名は持たない。
  */
 import {
@@ -19,7 +19,6 @@ import {
   comparedBlocksOf,
   Comparison,
   PaletteBlock,
-  paletteTextOf,
 } from '@axe/domain/character/import/imported-palette-blocks';
 import { joinFilled } from '@axe/domain/character/import/joined-text';
 import {
@@ -51,20 +50,20 @@ const ATTACK_KINDS: Readonly<
 };
 
 /**
- * チャットパレットの文を書く。
+ * チャットパレットの見出しのかたまりを作る。
  *
- * 判定、判定（目標値）、受動判定、受動判定（目標値）、リソース操作、表、バフ操作、能動判定の見出しのかたまりを、
- * この順に並べる。特性とタレントがあれば、最後に特性とタレントの見出しのかたまりを足す。
+ * 判定、判定（目標値）、受動判定、受動判定（目標値）、リソース操作、表、バフ操作、能動判定の見出しのかたまりを作る。
+ * 特性とタレントがあれば、特性とタレントの見出しのかたまりも作る。
  *
  * @param attacks 能動判定の行の並び
  * @param talentRows 特性とタレントの表の行
- * @returns チャットパレットの文
+ * @returns 見出しのかたまり（作った順）
  */
-export function writeKamigakariPalette(
+export function kamigakariPaletteBlocksOf(
   attacks: KamigakariAttackPlan,
   talentRows: readonly HeadingEntry<KamigakariTalent>[]
-): string {
-  return paletteTextOf([
+): PaletteBlock[] {
+  return [
     ...comparedBlocksOf('判定', checkLines),
     ...comparedBlocksOf('受動判定', passiveLines),
     resourceBlock(),
@@ -75,7 +74,7 @@ export function writeKamigakariPalette(
     },
     activeBlock(attacks),
     ...(talentRows.length > 0 ? [talentBlock(talentRows)] : []),
-  ]);
+  ];
 }
 
 /**
