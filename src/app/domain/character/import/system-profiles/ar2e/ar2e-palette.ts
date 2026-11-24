@@ -79,8 +79,8 @@ const TICKS_BY_HP_LOSS_TIMING: Readonly<Record<Ar2eHpLossTiming, AxeBuffTiming>>
 /**
  * チャットパレットの文を書く。
  *
- * 判定、判定（目標値）、受動判定、受動判定（目標値）、リソース操作、バフ操作、能動判定の見出しのかたまりを、この順に、
- * 空の行を挟んで並べる。スキルがあれば、最後にスキルの見出しのかたまりを足す。
+ * 判定、判定（目標値）、受動判定、受動判定（目標値）、能動判定、スキル、リソース操作、バフ操作の見出しのかたまりを、
+ * この順に、空の行を挟んで並べる。スキルの見出しのかたまりは、スキルがあるときだけ置く。
  *
  * @param skills スキルの置き場
  * @param attacks 命中判定とダメージの行の組
@@ -90,10 +90,10 @@ export function writeAr2ePalette(skills: readonly SkillHeading[], attacks: Attac
   return paletteTextOf([
     ...comparedBlocksOf('判定', checkLines),
     ...comparedBlocksOf('受動判定', passiveLines),
-    resourceBlock(),
-    buffBlock(),
     activeBlock(attacks),
     ...(skills.length > 0 ? [skillBlock(skills, attacks)] : []),
+    resourceBlock(),
+    buffBlock(),
   ]);
 }
 

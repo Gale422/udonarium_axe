@@ -8,6 +8,7 @@ import { referableNameOf } from '@axe/domain/character/import/axe-notation';
 import {
   AR2E_NONE_MARKS,
   AR2E_TIMINGS,
+  AR2E_UNKNOWN_TIMING,
   Ar2eAbility,
   Ar2eCheck,
   timingOf,
@@ -136,7 +137,7 @@ export interface SkillHeading {
 
 /**
  * スキルの置き場を決める。スキルをタイミングの見出しごとに分け、見出しの中ではシートの順に並べる。
- * 見出しは、決まったタイミング（その順）、「なし」の書き方のタイミング、それ以外（出てきた順）の順に並べる。
+ * 見出しは、決まったタイミング（その順）、不明、「なし」の書き方のタイミング、それ以外（出てきた順）の順に並べる。
  *
  * 項目の名前は、スキルの名前を、参照で読める名前（半角）にしたもので、重なっても変えない。
  *
@@ -166,7 +167,7 @@ export function sheetGroupNameOf(name: string): string {
 }
 
 /**
- * スキルのタイミングの見出しの名前を作る。決まったタイミングはそのまま、書かれたままのタイミングは名前を半角に直す。
+ * スキルのタイミングの見出しの名前を作る。決まったタイミングと不明はそのまま、書かれたままのタイミングは名前を半角に直す。
  *
  * @param skill スキル
  * @returns タイミングの見出しの名前
@@ -176,16 +177,19 @@ function headingNameOf(skill: Ar2eSkill): string {
 }
 
 /**
- * タイミングの見出しを並べる。決まったタイミング（その順）→「なし」の書き方のタイミング → それ以外（出てきた順）。
+ * タイミングの見出しを並べる。決まったタイミング（その順）→ 不明 →「なし」の書き方のタイミング → それ以外（出てきた順）。
  *
  * @param headings タイミングの見出しの名前（出てきた順）
  * @returns 並べた見出しの名前
  */
 function orderedHeadings(headings: readonly string[]): string[] {
   const listed = AR2E_TIMINGS.filter((timing) => headings.includes(timing));
-  const written = headings.filter((heading) => !listed.some((timing) => timing === heading));
+  const written = headings.filter(
+    (heading) => heading !== AR2E_UNKNOWN_TIMING && !listed.some((timing) => timing === heading)
+  );
   return [
     ...listed,
+    ...headings.filter((heading) => heading === AR2E_UNKNOWN_TIMING),
     ...written.filter((heading) => AR2E_NONE_MARKS.has(heading)),
     ...written.filter((heading) => !AR2E_NONE_MARKS.has(heading)),
   ];

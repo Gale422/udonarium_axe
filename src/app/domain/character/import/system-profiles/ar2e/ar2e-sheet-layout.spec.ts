@@ -182,13 +182,13 @@ describe('アリアンロッド2E のスキルの欄', () => {
   it('中の見出しはタイミングの見出し、項目はスキルごとの長文', () => {
     const skills = sectionOf(layout(), 'スキル');
     expect(skills.groups.map((group) => group.label)).toEqual([
-      'パッシブ',
       'セットアップ',
       'メジャー',
       'DRの直後',
+      'パッシブ',
       'アイテム',
     ]);
-    expect(skills.groups[0].fields[0]).toEqual({
+    expect(skills.groups.find((group) => group.label === 'パッシブ')?.fields[0]).toEqual({
       label: 'トレーニング:筋力',
       kind: 'note',
       value:

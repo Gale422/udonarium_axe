@@ -85,10 +85,8 @@ export function ar2eCheckOf(id: Ar2eCheckId): Ar2eCheck {
   return AR2E_CHECKS.find((check) => check.id === id)!;
 }
 
-/** スキルの決まったタイミング。並びは、スキルのタイミングの見出しを並べる順 */
+/** スキルを使える、決まったタイミングと、その並び */
 export const AR2E_TIMINGS = [
-  'パッシブ',
-  'メイキング',
   '戦闘前',
   'セットアップ',
   'イニシアチブ',
@@ -105,11 +103,21 @@ export const AR2E_TIMINGS = [
   'クリンナップ',
   '戦闘不能',
   '効果参照',
+  'パッシブ',
   'アイテム',
 ] as const;
 
-/** スキルの決まったタイミング */
+/** スキルを使える、決まったタイミング */
 export type Ar2eTiming = (typeof AR2E_TIMINGS)[number];
+
+/** スキルを取得するタイミング。スキルを使えるタイミングではない */
+const ACQUISITION_TIMING = 'メイキング';
+
+/** タイミングが取得のタイミング（メイキング）だけのときの、分けたタイミング */
+export const AR2E_UNKNOWN_TIMING = '不明';
+
+/** 一覧が名前を決める、分けたタイミング。決まったタイミングか不明 */
+export type Ar2eClassifiedTiming = Ar2eTiming | typeof AR2E_UNKNOWN_TIMING;
 
 /** 「なし」の書き方。アリアンロッド2E の表で、何もないことを表す書き方 */
 export const AR2E_NONE_MARKS: ReadonlySet<string> = new Set(['―', 'ー', '-']);
@@ -117,22 +125,24 @@ export const AR2E_NONE_MARKS: ReadonlySet<string> = new Set(['―', 'ー', '-'])
 /** タイミングが空のスキルのタイミング */
 const TIMING_WHEN_EMPTY: Ar2eTiming = '効果参照';
 
-/** 「〇〇／メイキング」のような、2 つのタイミングを並べた書き方の区切り */
+/** 「〇〇／メイキング」のような、タイミングを並べた書き方の区切り */
 const TIMING_SEPARATOR = /[／/]/;
 
 /**
- * スキルのタイミングを、決まったタイミングに分ける。
+ * スキルのタイミングを分ける。
  *
  * 空なら、タイミングが空のスキルのタイミング（効果参照）にする。
- * そうでなければ、「／」か「/」で区切った最初の部分を、空白も含めて書かれたまま、決まったタイミングと比べる。
+ * そうでなければ、「／」か「/」で区切った部分のうち、取得のタイミング（メイキング）と書かれたまま同じでない最初の部分を、
+ * 空白も含めて書かれたまま、決まったタイミングと比べる。そのような部分がなければ、不明にする。
  *
  * @param text 書かれたタイミング
- * @returns 決まったタイミング。どれにも当たらない（書かれたままのタイミングになる）ときは null
+ * @returns 決まったタイミングか不明。どちらにも当たらないときは null
  */
-export function timingOf(text: string): Ar2eTiming | null {
+export function timingOf(text: string): Ar2eClassifiedTiming | null {
   if (text === '') return TIMING_WHEN_EMPTY;
-  const head = text.split(TIMING_SEPARATOR)[0];
-  return AR2E_TIMINGS.find((timing) => timing === head) ?? null;
+  const usable = text.split(TIMING_SEPARATOR).find((part) => part !== ACQUISITION_TIMING);
+  if (usable === undefined) return AR2E_UNKNOWN_TIMING;
+  return AR2E_TIMINGS.find((timing) => timing === usable) ?? null;
 }
 
 /**

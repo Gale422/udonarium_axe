@@ -12,8 +12,6 @@ import {
 
 /** 仕様書「アリアンロッド2E のスキルのタイミングの分け方」の、決まったタイミング（その並び） */
 const SPEC_TIMINGS = [
-  'パッシブ',
-  'メイキング',
   '戦闘前',
   'セットアップ',
   'イニシアチブ',
@@ -30,6 +28,7 @@ const SPEC_TIMINGS = [
   'クリンナップ',
   '戦闘不能',
   '効果参照',
+  'パッシブ',
   'アイテム',
 ];
 
@@ -54,29 +53,33 @@ describe('アリアンロッド2E のスキルのタイミングの分け方', (
     expect(timingOf('')).toBe('効果参照');
   });
 
-  it('決まったタイミングの一覧は、仕様書の 19 個と、その並び', () => {
+  it('決まったタイミングの一覧は、仕様書の 18 個と、その並び', () => {
     expect(AR2E_TIMINGS).toEqual(SPEC_TIMINGS);
   });
 
-  it('決まったタイミングは、どれも、そのタイミング。「／」か「/」の後ろに何が続いても同じ', () => {
-    for (const timing of SPEC_TIMINGS) {
-      expect(timingOf(timing), timing).toBe(timing);
-      expect(timingOf(`${timing}／メイキング`), `${timing}／メイキング`).toBe(timing);
-      expect(timingOf(`${timing}/自由`), `${timing}/自由`).toBe(timing);
+  it.each(SPEC_TIMINGS)(
+    '決まったタイミング「%s」は、そのタイミング。メイキングを前後に並べても、「／」か「/」の後ろに何が続いても同じ',
+    (timing) => {
+      for (const text of [timing, `${timing}／メイキング`, `メイキング／${timing}`, `メイキング/${timing}/自由`])
+        expect(timingOf(text), text).toBe(timing);
     }
+  );
+
+  it.each(['メイキング', 'メイキング／メイキング'])('タイミングがメイキングだけの「%s」は、不明', (text) => {
+    expect(timingOf(text)).toBe('不明');
   });
 
-  it('「〇〇／メイキング」と「〇〇/〇〇」は、最初の部分の決まったタイミング', () => {
-    expect(timingOf('パッシブ／メイキング')).toBe('パッシブ');
-    expect(timingOf('セットアップ/クリンナップ')).toBe('セットアップ');
-  });
-
-  it('それ以外は、決まったタイミングでない（書かれたままのタイミングになる）', () => {
-    expect(timingOf('ﾊﾟｯｼﾌﾞ')).toBeNull();
-    expect(timingOf('バッシブ')).toBeNull();
-    expect(timingOf('《カバーリング》')).toBeNull();
-    expect(timingOf('―')).toBeNull();
-    expect(timingOf('パッシブ ／メイキング')).toBeNull();
+  it.each([
+    'ﾊﾟｯｼﾌﾞ',
+    'バッシブ',
+    '《カバーリング》',
+    '―',
+    'パッシブ ／メイキング',
+    'メイキング ／パッシブ',
+    'メイキング／パッシヴ',
+    'メイキング／',
+  ])('それ以外の「%s」は、決まったタイミングでも不明でもない（書かれたままのタイミングになる）', (text) => {
+    expect(timingOf(text)).toBeNull();
   });
 });
 

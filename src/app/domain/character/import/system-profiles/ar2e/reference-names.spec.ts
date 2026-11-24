@@ -57,16 +57,17 @@ describe('決まった項目の名前（仕様書「アリアンロッド2E の�
 });
 
 describe('アリアンロッド2E のスキルのタイミングの見出し', () => {
-  it('見出しの並びは、決まったタイミング（その順）→「―」などの書き方 → それ以外（出てきた順）', () => {
+  it('見出しの並びは、決まったタイミング（その順）→ 不明 →「―」などの書き方 → それ以外（出てきた順）', () => {
     const headings = placed(
       skill('A', '自由1'),
+      skill('G', 'メイキング'),
       skill('B', 'メジャー'),
       skill('C', '―'),
       skill('D', 'パッシブ／メイキング'),
       skill('E', '自由2'),
       skill('F', '')
     ).map(([heading]) => heading);
-    expect(headings).toEqual(['パッシブ', 'メジャー', '効果参照', '―', '自由1', '自由2']);
+    expect(headings).toEqual(['メジャー', '効果参照', 'パッシブ', '不明', '―', '自由1', '自由2']);
   });
 
   it.each(['―', 'ー', '-'])(
@@ -79,9 +80,10 @@ describe('アリアンロッド2E のスキルのタイミングの見出し', (
     }
   );
 
-  it('決まったタイミングの見出しは、シートの順に関わらず、決まったタイミングの並び（19 個すべて）', () => {
+  it('決まったタイミングの見出しは、シートの順に関わらず、決まったタイミングの並び（18 個すべて）の後に不明', () => {
     const reversed = [...AR2E_TIMINGS].reverse().map((timing, index) => skill(`S${index}`, timing));
-    expect(placed(...reversed).map(([heading]) => heading)).toEqual([...AR2E_TIMINGS]);
+    const headings = placed(skill('U', 'メイキング'), ...reversed).map(([heading]) => heading);
+    expect(headings).toEqual([...AR2E_TIMINGS, '不明']);
   });
 
   it('見出しの中のスキルは、シートの順', () => {
@@ -90,6 +92,28 @@ describe('アリアンロッド2E のスキルのタイミングの見出し', (
 
   it('書かれたままのタイミングは、参照で読める名前に直し、直した名前が同じなら 1 つにまとめる', () => {
     expect(placed(skill('A', 'Ｘタイミング'), skill('B', 'Xタイミング'))).toEqual([['Xタイミング', ['A', 'B']]]);
+  });
+
+  it('書かれたままのタイミングも、直した名前が決まったタイミングや不明と同じなら、その見出しにまとまり、その位置に並ぶ', () => {
+    expect(
+      placed(
+        skill('A', '―'),
+        skill('B', 'ＤＲの直前'),
+        skill('C', '不明'),
+        skill('D', 'DRの直前'),
+        skill('E', 'メイキング')
+      )
+    ).toEqual([
+      ['DRの直前', ['B', 'D']],
+      ['不明', ['C', 'E']],
+      ['―', ['A']],
+    ]);
+    expect(placed(skill('A', '自由'), skill('B', '―'), skill('C', '不明'), skill('D', 'ＤＲの直前'))).toEqual([
+      ['DRの直前', ['D']],
+      ['不明', ['C']],
+      ['―', ['B']],
+      ['自由', ['A']],
+    ]);
   });
 });
 
