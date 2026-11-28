@@ -237,6 +237,32 @@ describe('神我狩のパレットの参照（仕様書「神我狩のコマの�
   });
 });
 
+describe('神我狩の同じ名前の特性とタレントの行（仕様書「神我狩のシートのデータから作る見出しの名前」）', () => {
+  /** 名前が同じで、タイミングと効果の違う特性とタレントを、2 つ持つシート */
+  const sheet = () =>
+    kamigakariCharasheet(
+      withTable(SKILL_TABLE_COLUMNS, [
+        ['試しの技', '攻撃', '', '', '', '', '一つ目の効果。', ''],
+        ['試しの技', '常時', '', '', '', '', '二つ目の効果。', ''],
+      ])
+    );
+
+  it('名前を変えずに並べ、どちらの説明の行も、送ると表のセルを読む参照が空になる', async () => {
+    const system = await loadGameSystem('Kamigakari');
+    await withImportedPiece(sheet(), async (piece) => {
+      expect(elementOf(piece, '特性とタレント').children.map((child) => (child as DataElement).name)).toEqual([
+        '試しの技',
+        '試しの技',
+      ]);
+      const lines = paletteLinesOf(piece).filter((line) => line.startsWith('≪試しの技≫'));
+      expect(lines).toHaveLength(2);
+      for (const line of lines) {
+        expect((await sendLine(piece, line, system)).sent).toBe('≪試しの技≫\n[タイミング:]\n[効果]:');
+      }
+    });
+  });
+});
+
 describe('神我狩のパレットの行の動き（仕様書「神我狩の判定の見出しのかたまり」「神我狩の受動判定の見出しのかたまり」「神我狩のリソース操作の見出しのかたまり」「神我狩の能動判定の見出しのかたまり」「神我狩のダメージの行の雛形」）', () => {
   let piece: GameCharacter;
   let kamigakari: GameSystemClass;

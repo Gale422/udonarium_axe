@@ -46,6 +46,8 @@ export function readAppspotSatasupeCharacter(record: AppspotRecord): SatasupeCha
   const life = number('base.abl.life.value');
   return {
     name: record.text('base.name'),
+    // 倉庫のサタスペのデータに、色の項目がないため
+    color: '',
     environments: {
       crime: number('base.abl.crime.value'),
       life,

@@ -77,6 +77,12 @@ describe('サタスペの取り込みの対象（仕様書「サタスペの取�
   });
 });
 
+describe('倉庫のサタスペの値の読み方（仕様書「倉庫のサタスペの値の読み方」）', () => {
+  it('コマの色はない', () => {
+    expect(parseImportedCharacterJson(satasupeSheet(withValueAt('color', '#ff0000')))?.color).toBeFalsy();
+  });
+});
+
 describe('サタスペのシートの値の扱い（仕様書「サタスペのシートの値の扱い」「サタスペのコマに載せる文字」）', () => {
   it('書かれた値は、参照やパレットの書き方とぶつかる文字も、加工せずにコマに載せる', () => {
     const piece = importSheetPiece(

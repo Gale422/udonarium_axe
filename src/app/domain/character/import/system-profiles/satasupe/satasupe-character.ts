@@ -124,6 +124,8 @@ export interface SatasupeProfile {
 /** サタスペのキャラクター */
 export interface SatasupeCharacter {
   readonly name: string;
+  /** チャットの色（`#rgb` か `#rrggbb`）。ないときは空 */
+  readonly color: string;
   /** 環境値。読めないときは null */
   readonly environments: Readonly<Record<SatasupeEnvironmentId, number | null>>;
   /** 天分値。読めないときは null */

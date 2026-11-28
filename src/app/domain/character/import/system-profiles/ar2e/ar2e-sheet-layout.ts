@@ -5,15 +5,14 @@
  * パレットと、サイトの項目名は持たない。
  */
 import { markedName } from '@axe/domain/character/import/axe-notation';
-import { ImportedField, ImportedGroup, ImportedSection } from '@axe/domain/character/import/imported-character';
-import { ImportedFieldSettings } from '@axe/domain/character/import/imported-character-extension';
+import { ImportedGroup, ImportedSection } from '@axe/domain/character/import/imported-character';
 import { noteFieldOf, numberFieldOf, resourceFieldOf, textFieldOf } from '@axe/domain/character/import/imported-fields';
 import { joinFilled } from '@axe/domain/character/import/joined-text';
 import { AR2E_ABILITIES, AR2E_CHECKS } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-catalog';
 import { Ar2eCharacter, Ar2eSkill } from '@axe/domain/character/import/system-profiles/ar2e/ar2e-character';
 import {
   abilityFieldNames,
-  AR2E_FIELD_NAMES,
+  AR2E_FIELD_NAMES as N,
   checkFieldNames,
   RESOURCE_GROUP_NAME,
   RESOURCE_SECTION_NAME,
@@ -22,39 +21,14 @@ import {
   SkillHeading,
 } from '@axe/domain/character/import/system-profiles/ar2e/reference-names';
 
-/** 決まった項目の識別子（`AR2E_FIELD_NAMES` の見出し） */
-type FixedFieldId = keyof typeof AR2E_FIELD_NAMES;
-
 /** 決まった中の見出しの名前 */
 const BASIC_GROUP = '基本';
 
-/**
- * 決まった項目ごとの設定。項目の種類ごとの設定の上に重ねる。
- * 決まった項目の識別子（`AR2E_FIELD_NAMES` の見出し）で引き、画面に出る名前では引かない。
- * 決まった項目と同じ名前のスキルに、その設定が付かないようにするため。
- */
-const FIXED_FIELD_SETTINGS: Readonly<Partial<Record<FixedFieldId, ImportedFieldSettings>>> = {
-  hp: { min: 0, changeEffect: true },
-  mp: { min: 0, changeEffect: true },
-  fate: { min: 0 },
-  fateLimit: { min: 0 },
-  movement: { unit: 'm', min: 0 },
-  physicalDefense: { min: 0 },
-  magicalDefense: { min: 0 },
-  money: { unit: 'G', min: 0 },
-  level: { min: 1 },
-};
+/** HP と MP の項目の設定。0 より下にならず、増減でエフェクトを出せる */
+const POINTS_SETTINGS = { min: 0, changeEffect: true } as const;
 
-/** 項目の種類 */
-type FieldKind = 'number' | 'dice' | 'text' | 'note' | 'resource';
-
-/**
- * 項目の種類ごとの設定。ここにない種類は、設定なし。
- * ダイス数の項目は、「2D」と読めるように単位 D を付ける。
- */
-const KIND_SETTINGS: Readonly<Partial<Record<FieldKind, ImportedFieldSettings>>> = {
-  dice: { unit: 'D' },
-};
+/** ダイス数の項目の設定。「2D」と読めるように単位 D を付ける */
+const DICE_SETTINGS = { unit: 'D' } as const;
 
 /** 0 か空なら「―」にするコストの書き方（ゆとシートの閲覧画面と同じ） */
 const COST_SHOWN_AS_NONE: ReadonlySet<string> = new Set(['', '0']);
@@ -86,6 +60,7 @@ export function layoutAr2eSheet(character: Ar2eCharacter, skills: readonly Skill
 /**
  * リソースの欄を作る。中の見出し「基本」に、HP・MP・フェイトのリソースの項目と、
  * フェイト使用上限・行動値・移動力・物理防御力・魔法防御力の数値の項目を置き、ポップアップ表示を付ける。
+ * リソースの項目は、現在値と最大値に同じ値を置く。
  *
  * @param character アリアンロッド2E のキャラクター
  * @returns リソースの欄
@@ -97,14 +72,14 @@ function resourceSection(character: Ar2eCharacter): ImportedSection {
       label: RESOURCE_GROUP_NAME,
       settings: { popup: true },
       fields: [
-        resourceField(fixed('hp'), resources.hp),
-        resourceField(fixed('mp'), resources.mp),
-        resourceField(fixed('fate'), resources.fate),
-        numberField(fixed('fateLimit'), resources.fateLimit),
-        numberField(fixed('initiative'), battle.initiative),
-        numberField(fixed('movement'), battle.movement),
-        numberField(fixed('physicalDefense'), battle.physicalDefense),
-        numberField(fixed('magicalDefense'), battle.magicalDefense),
+        resourceFieldOf(N.hp, resources.hp, resources.hp, POINTS_SETTINGS),
+        resourceFieldOf(N.mp, resources.mp, resources.mp, POINTS_SETTINGS),
+        resourceFieldOf(N.fate, resources.fate, resources.fate, { min: 0 }),
+        numberFieldOf(N.fateLimit, resources.fateLimit, { min: 0 }),
+        numberFieldOf(N.initiative, battle.initiative),
+        numberFieldOf(N.movement, battle.movement, { unit: 'm', min: 0 }),
+        numberFieldOf(N.physicalDefense, battle.physicalDefense, { min: 0 }),
+        numberFieldOf(N.magicalDefense, battle.magicalDefense, { min: 0 }),
       ],
     },
   ]);
@@ -120,7 +95,7 @@ function abilitySection(character: Ar2eCharacter): ImportedSection {
   const fields = AR2E_ABILITIES.flatMap((ability) => {
     const names = abilityFieldNames(ability);
     const score = character.abilities[ability.id];
-    return [numberField(named(names.base), score.base), numberField(named(names.bonus), score.bonus)];
+    return [numberFieldOf(names.base, score.base), numberFieldOf(names.bonus, score.bonus)];
   });
   return section('能力値', [{ label: BASIC_GROUP, fields }]);
 }
@@ -136,7 +111,7 @@ function checkSection(character: Ar2eCharacter): ImportedSection {
     AR2E_CHECKS.filter((check) => check.kind === kind).flatMap((check) => {
       const names = checkFieldNames(check);
       const score = character.checks[check.id];
-      return [diceField(named(names.dice), score.dice), numberField(named(names.modifier), score.modifier)];
+      return [numberFieldOf(names.dice, score.dice, DICE_SETTINGS), numberFieldOf(names.modifier, score.modifier)];
     });
   return section('判定', [
     { label: '能力値判定', fields: fieldsOf('ability') },
@@ -156,16 +131,16 @@ function battleSection(character: Ar2eCharacter): ImportedSection {
     {
       label: BASIC_GROUP,
       fields: [
-        diceField(fixed('accuracyDice'), accuracy.dice),
-        numberField(fixed('accuracy'), accuracy.total),
-        diceField(fixed('attackDice'), attack.dice),
-        numberField(fixed('attack'), attack.total),
-        diceField(fixed('evasionDice'), evasion.dice),
-        numberField(fixed('evasion'), evasion.modifier),
-        numberField(fixed('rightAccuracy'), accuracy.right),
-        numberField(fixed('rightAttack'), attack.right),
-        numberField(fixed('leftAccuracy'), accuracy.left),
-        numberField(fixed('leftAttack'), attack.left),
+        numberFieldOf(N.accuracyDice, accuracy.dice, DICE_SETTINGS),
+        numberFieldOf(N.accuracy, accuracy.total),
+        numberFieldOf(N.attackDice, attack.dice, DICE_SETTINGS),
+        numberFieldOf(N.attack, attack.total),
+        numberFieldOf(N.evasionDice, evasion.dice, DICE_SETTINGS),
+        numberFieldOf(N.evasion, evasion.modifier),
+        numberFieldOf(N.rightAccuracy, accuracy.right),
+        numberFieldOf(N.rightAttack, attack.right),
+        numberFieldOf(N.leftAccuracy, accuracy.left),
+        numberFieldOf(N.leftAttack, attack.left),
       ],
     },
   ]);
@@ -182,7 +157,7 @@ function skillSection(skills: readonly SkillHeading[]): ImportedSection {
     SKILL_SECTION_NAME,
     skills.map((heading) => ({
       label: heading.name,
-      fields: heading.skills.map((placed) => noteField(named(placed.itemName), skillDescriptionOf(placed.skill))),
+      fields: heading.skills.map((placed) => noteFieldOf(placed.itemName, skillDescriptionOf(placed.skill))),
     }))
   );
 }
@@ -220,7 +195,7 @@ function belongingsSection(character: Ar2eCharacter): ImportedSection {
   return section('携行品・所持品', [
     {
       label: BASIC_GROUP,
-      fields: [numberField(fixed('money'), belongings.money), noteField(fixed('items'), belongings.items)],
+      fields: [numberFieldOf(N.money, belongings.money, { unit: 'G', min: 0 }), noteFieldOf(N.items, belongings.items)],
     },
   ]);
 }
@@ -236,7 +211,7 @@ function geisSection(character: Ar2eCharacter): ImportedSection {
     '誓約',
     character.geises.map((geis) => ({
       label: sheetGroupNameOf(geis.name),
-      fields: [numberField(fixed('geisGrowth'), geis.growth), noteField(fixed('geisNote'), geis.note)],
+      fields: [numberFieldOf(N.geisGrowth, geis.growth), noteFieldOf(N.geisNote, geis.note)],
     }))
   );
 }
@@ -252,10 +227,7 @@ function connectionSection(character: Ar2eCharacter): ImportedSection {
     'コネクション',
     character.connections.map((connection) => ({
       label: sheetGroupNameOf(connection.name),
-      fields: [
-        textField(fixed('connectionRelation'), connection.relation),
-        textField(fixed('connectionNote'), connection.note),
-      ],
+      fields: [textFieldOf(N.connectionRelation, connection.relation), textFieldOf(N.connectionNote, connection.note)],
     }))
   );
 }
@@ -272,17 +244,17 @@ function profileSection(character: Ar2eCharacter): ImportedSection {
     {
       label: BASIC_GROUP,
       fields: [
-        textField(fixed('player'), profile.player),
-        numberField(fixed('level'), profile.level),
-        textField(fixed('race'), profile.race),
-        textField(fixed('gender'), profile.gender),
-        textField(fixed('age'), profile.age),
-        textField(fixed('mainClass'), profile.mainClass),
-        textField(fixed('supportClass'), profile.supportClass),
-        textField(fixed('titleClass'), profile.titleClass),
-        textField(fixed('guild'), profile.guild),
-        noteField(fixed('note'), profile.note),
-        noteField(fixed('sheetUrl'), profile.sheetUrl),
+        textFieldOf(N.player, profile.player),
+        numberFieldOf(N.level, profile.level, { min: 1 }),
+        textFieldOf(N.race, profile.race),
+        textFieldOf(N.gender, profile.gender),
+        textFieldOf(N.age, profile.age),
+        textFieldOf(N.mainClass, profile.mainClass),
+        textFieldOf(N.supportClass, profile.supportClass),
+        textFieldOf(N.titleClass, profile.titleClass),
+        textFieldOf(N.guild, profile.guild),
+        noteFieldOf(N.note, profile.note),
+        noteFieldOf(N.sheetUrl, profile.sheetUrl),
       ],
     },
   ]);
@@ -297,100 +269,4 @@ function profileSection(character: Ar2eCharacter): ImportedSection {
  */
 function section(label: string, groups: ImportedGroup[]): ImportedSection {
   return { label, groups };
-}
-
-/** 欄に置く項目の名前と、項目ごとの設定 */
-interface FieldName {
-  readonly label: string;
-  /** 決まった項目ごとの設定。決まった項目でない項目と、設定のない決まった項目では、ない */
-  readonly individual?: ImportedFieldSettings;
-}
-
-/**
- * 決まった項目の識別子から、項目の名前と設定を引く。
- *
- * @param id 決まった項目の識別子
- * @returns 項目の名前と、決まった項目ごとの設定
- */
-function fixed(id: FixedFieldId): FieldName {
-  // 識別子 1 つから両方を引くので、名前と設定を取り違えない
-  return { label: AR2E_FIELD_NAMES[id], individual: FIXED_FIELD_SETTINGS[id] };
-}
-
-/**
- * 決まった項目ごとの設定を持たない項目の名前を作る。
- *
- * @param label 項目の名前
- * @returns 決まった項目ごとの設定のない、項目の名前
- */
-function named(label: string): FieldName {
-  return { label };
-}
-
-/**
- * 数値の項目を作る。
- *
- * @param name 項目の名前と、決まった項目ごとの設定
- * @param value 値
- * @param kind 項目の種類（数値かダイス数）
- * @returns 数値の項目。値がないときは空
- */
-function numberField(name: FieldName, value: number | null, kind: 'number' | 'dice' = 'number'): ImportedField {
-  return numberFieldOf(name.label, value, settingsOf(kind, name));
-}
-
-/**
- * ダイス数の項目を作る。数値の項目に、ダイス数の種類の設定を付ける。
- *
- * @param name 項目の名前と、決まった項目ごとの設定
- * @param value ダイス数
- * @returns ダイス数の項目。値がないときは空
- */
-function diceField(name: FieldName, value: number | null): ImportedField {
-  return numberField(name, value, 'dice');
-}
-
-/**
- * テキストの項目を作る。
- *
- * @param name 項目の名前と、決まった項目ごとの設定
- * @param text 文字
- * @returns テキストの項目
- */
-function textField(name: FieldName, text: string): ImportedField {
-  return textFieldOf(name.label, text, settingsOf('text', name));
-}
-
-/**
- * 長文の項目を作る。
- *
- * @param name 項目の名前と、決まった項目ごとの設定
- * @param value 文字
- * @returns 長文の項目
- */
-function noteField(name: FieldName, value: string): ImportedField {
-  return noteFieldOf(name.label, value, settingsOf('note', name));
-}
-
-/**
- * リソースの項目を作る。数値の項目に、リソースの値を足し、現在値と最大値に同じ値を置く。
- *
- * @param name 項目の名前と、決まった項目ごとの設定
- * @param amount 値
- * @returns リソースの項目。値がないときは、現在値と最大値を空にする
- */
-function resourceField(name: FieldName, amount: number | null): ImportedField {
-  return resourceFieldOf(name.label, amount, amount, settingsOf('resource', name));
-}
-
-/**
- * 項目の設定を決める。既定（設定なし）の上に、種類ごとの設定、決まった項目ごとの設定の順に重ね、後から重ねた設定を優先する。
- *
- * @param kind 項目の種類
- * @param name 項目の名前と、決まった項目ごとの設定
- * @returns 重ねた設定。どれにもなければ undefined
- */
-function settingsOf(kind: FieldKind, name: FieldName): ImportedFieldSettings | undefined {
-  const byKind = KIND_SETTINGS[kind];
-  return byKind || name.individual ? { ...byKind, ...name.individual } : undefined;
 }

@@ -268,3 +268,143 @@ describe('携行品・所持品、誓約、コネクション、プロフィー�
     ]);
   });
 });
+
+describe('アリアンロッド2E の欄の項目の設定（仕様書「アリアンロッド2E の欄の項目の設定」）', () => {
+  /**
+   * 欄の中の見出しの項目を、名前で探す。
+   *
+   * @param sections 欄の並び
+   * @param path 欄の名前、中の見出しの名前、項目の名前
+   * @returns 項目
+   * @throws {Error} 欄か、中の見出しか、項目がないとき
+   */
+  const fieldAt = (sections: ImportedSection[], [section, group, label]: readonly string[]) => {
+    const found = fieldsOf(sections, section, group).find((field) => field.label === label);
+    if (!found) throw new Error(`項目がない: ${section}/${group}/${label}`);
+    return found;
+  };
+
+  /** 仕様書の表の行ごとの、項目の道、種類（広げた欄の種類があれば、その種類）、設定 */
+  const ABILITIES = ['筋力', '器用', '敏捷', '知力', '感知', '精神', '幸運'];
+  const SPECIAL_CHECKS = [
+    'トラップ探知',
+    'トラップ解除',
+    '危険感知',
+    'エネミー識別',
+    'アイテム鑑定',
+    '魔術判定',
+    '呪歌判定',
+    '錬金術判定',
+  ];
+  const CHECK_DICE = [
+    ...ABILITIES.map((name) => ['判定', '能力値判定', `${name}判定ダイス`]),
+    ...SPECIAL_CHECKS.map((name) => ['判定', '特殊な判定', `${name}ダイス`]),
+  ];
+  const CHECK_MODIFIERS = [
+    ...ABILITIES.map((name) => ['判定', '能力値判定', `${name}判定`]),
+    ...SPECIAL_CHECKS.map((name) => ['判定', '特殊な判定', name]),
+  ];
+  const BATTLE_DICE = ['命中ダイス', '攻撃ダイス', '回避ダイス'].map((name) => ['戦闘', '基本', name]);
+  const BATTLE_VALUES = ['命中', '攻撃力', '回避', '右手命中', '右手攻撃力', '左手命中', '左手攻撃力'].map((name) => [
+    '戦闘',
+    '基本',
+    name,
+  ]);
+  const SKILLS = [
+    ['スキル', 'パッシブ', 'トレーニング:筋力'],
+    ['スキル', 'セットアップ', 'テストブースト'],
+    ['スキル', 'メジャー', 'テストヒール'],
+    ['スキル', 'メジャー', 'テストスラッシュ'],
+    ['スキル', 'DRの直後', 'テストガード'],
+    ['スキル', 'アイテム', 'テストアイテム'],
+  ];
+  const PROFILE_TEXTS = [
+    'PL',
+    '種族',
+    '性別',
+    '年齢',
+    'メインクラス',
+    'サポートクラス',
+    '称号クラス',
+    '所属ギルド',
+  ].map((name) => ['プロフィール', '基本', name]);
+  const ROWS: readonly (readonly [string, readonly (readonly string[])[], string, object | undefined])[] = [
+    [
+      'HP、MP',
+      [
+        ['リソース', '基本', 'HP'],
+        ['リソース', '基本', 'MP'],
+      ],
+      'resource',
+      { min: 0, changeEffect: true },
+    ],
+    ['フェイト', [['リソース', '基本', 'フェイト']], 'resource', { min: 0 }],
+    ['フェイト使用上限', [['リソース', '基本', 'フェイト使用上限']], 'number', { min: 0 }],
+    ['行動値', [['リソース', '基本', '行動値']], 'number', undefined],
+    ['移動力', [['リソース', '基本', '移動力']], 'number', { unit: 'm', min: 0 }],
+    [
+      '物理防御力、魔法防御力',
+      [
+        ['リソース', '基本', '物理防御力'],
+        ['リソース', '基本', '魔法防御力'],
+      ],
+      'number',
+      { min: 0 },
+    ],
+    [
+      '能力値の欄の項目',
+      ABILITIES.flatMap((name) => [
+        ['能力値', '基本', `${name}基本値`],
+        ['能力値', '基本', name],
+      ]),
+      'number',
+      undefined,
+    ],
+    ['判定と戦闘のダイス数', [...CHECK_DICE, ...BATTLE_DICE], 'number', { unit: 'D' }],
+    ['判定と戦闘の固定値、右手と左手の値', [...CHECK_MODIFIERS, ...BATTLE_VALUES], 'number', undefined],
+    ['スキルの説明', SKILLS, 'note', undefined],
+    ['所持金', [['携行品・所持品', '基本', '所持金']], 'number', { unit: 'G', min: 0 }],
+    ['携行品・所持品の内容', [['携行品・所持品', '基本', '携行品・所持品の内容']], 'note', undefined],
+    ['誓約の成長点', [['誓約', '清貧', '成長点']], 'number', undefined],
+    ['誓約の恩恵・束縛など', [['誓約', '清貧', '恩恵・束縛など']], 'note', undefined],
+    [
+      'コネクションの関係と備考',
+      [
+        ['コネクション', 'ミナ', '関係'],
+        ['コネクション', 'ミナ', '備考'],
+      ],
+      'text',
+      undefined,
+    ],
+    ['PL、種族、性別、年齢、クラス、所属ギルド', PROFILE_TEXTS, 'text', undefined],
+    ['CL', [['プロフィール', '基本', 'CL']], 'number', { min: 1 }],
+    ['容姿・経歴・その他メモ', [['プロフィール', '基本', '容姿・経歴・その他メモ']], 'note', undefined],
+    ['参照元', [['プロフィール', '基本', '参照元']], 'note', undefined],
+  ];
+
+  /** 誓約とコネクションを 1 つずつ足した、架空のシートの欄 */
+  const sectionsWithAll = () =>
+    layout(
+      withRows('geis', 'geisNum', [{ Name: '清貧', Cost: '5' }]),
+      withRows('connection', 'connectionNum', [{ Name: 'ミナ' }])
+    );
+
+  it.each(ROWS)('%s の項目の種類と設定', (_, paths, kind, settings) => {
+    const sections = sectionsWithAll();
+    for (const path of paths) {
+      const field = fieldAt(sections, path);
+      expect(field.extendedType?.kind ?? field.kind, path.join('/')).toBe(kind);
+      expect(field.settings, path.join('/')).toEqual(settings);
+    }
+  });
+
+  it('仕様書の表の行を全部確かめ、欄の項目は、どれも表のどれかの行に当たる', () => {
+    expect(ROWS.length).toBe(19);
+    const fieldPaths = sectionsWithAll().flatMap((section) =>
+      section.groups.flatMap((group) =>
+        group.fields.map((field) => [section.label, group.label, field.label].join('/'))
+      )
+    );
+    expect(sorted(ROWS.flatMap(([, paths]) => paths.map((path) => path.join('/'))))).toEqual(sorted(fieldPaths));
+  });
+});

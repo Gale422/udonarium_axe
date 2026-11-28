@@ -2,6 +2,8 @@
 // 参照で読める名前と、参照や操作の行の形を確かめる。
 import {
   atOrBelowFormula,
+  BUFF_EXAMPLE_LINES,
+  buffExampleLinesWith,
   damageOverTimeDebuffCommand,
   debuffCommand,
   distinctPathNamesOf,
@@ -17,9 +19,7 @@ import {
   referenceTo,
   removeBuffCommand,
   resourceCommand,
-  SELF_BUFF_EXAMPLE_LINES,
   singleLineTextOf,
-  TARGET_BUFF_EXAMPLE_LINES,
   TARGET_NUMBER,
 } from '@axe/domain/character/import/axe-notation';
 import { paletteVariableSite } from '@axe/domain/chat/chat-palette';
@@ -219,16 +219,29 @@ describe('参照で読める見出しの名前（仕様書「サタスペのシ�
 });
 
 describe('アックスのバフの書き方の例の行（仕様書「バフ操作の書き方の例の行」）', () => {
-  it('自分に付けて外す行', () => {
-    expect(SELF_BUFF_EXAMPLE_LINES).toEqual([
+  it('既定: 自分用の行とバフをすべて外す行、空の行、対象用の行', () => {
+    expect(BUFF_EXAMPLE_LINES).toEqual([
       '&!バフ名/項目/+/量/R数 値を動かすバフ',
       '&バフ名/効果/R数 覚え書きのバフ',
       '&バフ名- バフを外す',
+      '&*- バフをすべて外す',
+      '',
+      't&!バフ名/項目/+/量/R数 対象に値を動かすバフ',
+      't&バフ名/効果/R数 対象に覚え書きのバフ',
+      't&バフ名- 対象のバフを外す',
     ]);
   });
 
-  it('対象に付けて外す行', () => {
-    expect(TARGET_BUFF_EXAMPLE_LINES).toEqual([
+  it.each([
+    { name: '1 行', removeAllLines: ['&*a- a'] },
+    { name: '2 行', removeAllLines: ['&*a- a', '&*b- b'] },
+  ])('まとめて外す行を指定すると、自分用の外す行の後に、その行をその順に置く（$name）', ({ removeAllLines }) => {
+    expect(buffExampleLinesWith(removeAllLines)).toEqual([
+      '&!バフ名/項目/+/量/R数 値を動かすバフ',
+      '&バフ名/効果/R数 覚え書きのバフ',
+      '&バフ名- バフを外す',
+      ...removeAllLines,
+      '',
       't&!バフ名/項目/+/量/R数 対象に値を動かすバフ',
       't&バフ名/効果/R数 対象に覚え書きのバフ',
       't&バフ名- 対象のバフを外す',

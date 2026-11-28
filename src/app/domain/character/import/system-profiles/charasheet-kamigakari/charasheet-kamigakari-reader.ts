@@ -83,6 +83,8 @@ const ARMS_CATEGORIES: ReadonlyMap<string, KamigakariArmsCategory> = new Map([
 export function readCharasheetKamigakariCharacter(record: CharasheetRecord): KamigakariCharacter {
   return {
     name: record.displayedName(),
+    // キャラクター保管所のデータに、色の項目がないため
+    color: '',
     life: record.number('NP9'),
     initiative: record.number('act'),
     movement: record.number('ido'),

@@ -247,16 +247,27 @@ export function removeBuffCommand(name: string): string {
   return `&${name}-`;
 }
 
-/** 自分にバフを付けて外す、アックスのバフの書き方の例の行 */
-export const SELF_BUFF_EXAMPLE_LINES: readonly string[] = [
-  '&!バフ名/項目/+/量/R数 値を動かすバフ',
-  '&バフ名/効果/R数 覚え書きのバフ',
-  `${removeBuffCommand('バフ名')} バフを外す`,
-];
+/**
+ * アックスのバフの書き方の例の行を作る。自分にバフを付けて外す例の行、指定したまとめて外す行、空の行、
+ * 対象にバフを付けて外す例の行を、この順に並べる。
+ *
+ * @param removeAllLines まとめて外す行の並び（説明を付けた行）
+ * @returns バフの書き方の例の行
+ */
+export function buffExampleLinesWith(removeAllLines: readonly string[]): string[] {
+  return [
+    '&!バフ名/項目/+/量/R数 値を動かすバフ',
+    '&バフ名/効果/R数 覚え書きのバフ',
+    `${removeBuffCommand('バフ名')} バフを外す`,
+    ...removeAllLines,
+    '',
+    't&!バフ名/項目/+/量/R数 対象に値を動かすバフ',
+    't&バフ名/効果/R数 対象に覚え書きのバフ',
+    `t${removeBuffCommand('バフ名')} 対象のバフを外す`,
+  ];
+}
 
-/** 対象にバフを付けて外す、アックスのバフの書き方の例の行 */
-export const TARGET_BUFF_EXAMPLE_LINES: readonly string[] = [
-  't&!バフ名/項目/+/量/R数 対象に値を動かすバフ',
-  't&バフ名/効果/R数 対象に覚え書きのバフ',
-  `t${removeBuffCommand('バフ名')} 対象のバフを外す`,
-];
+/** バフをすべて外す行 `&*-` をまとめて外す行にした、アックスのバフの書き方の例の行 */
+export const BUFF_EXAMPLE_LINES: readonly string[] = buffExampleLinesWith([
+  `${removeBuffCommand('*')} バフをすべて外す`,
+]);

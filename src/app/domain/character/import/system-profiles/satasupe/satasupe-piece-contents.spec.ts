@@ -23,3 +23,9 @@ describePieceOrder({
   absentBlocks: [],
   rowGroupSections: ['乗物', '武器', 'カルマ'],
 });
+
+describe('サタスペのコマの中身の色', () => {
+  it.each([[''], ['#369'], ['#336699']])('キャラクターのチャットの色 %j を、コマの中身の色にする', (color) => {
+    expect(satasupePieceContentsOf({ ...satasupeCharacterOf(satasupeSheet()), color }).color).toBe(color);
+  });
+});

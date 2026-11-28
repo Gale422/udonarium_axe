@@ -5,13 +5,12 @@
  * 武器とタレントの行は、値を書き写さず、表のセルを参照で読む。欄の見た目と、サイトの項目名は持たない。
  */
 import {
+  BUFF_EXAMPLE_LINES,
   HeadingEntry,
   markedName,
   pathReferenceTo,
   referenceTo,
   resourceCommand,
-  SELF_BUFF_EXAMPLE_LINES,
-  TARGET_BUFF_EXAMPLE_LINES,
 } from '@axe/domain/character/import/axe-notation';
 import { fieldPathOf } from '@axe/domain/character/import/imported-fields';
 import {
@@ -68,10 +67,7 @@ export function kamigakariPaletteBlocksOf(
     ...comparedBlocksOf('受動判定', passiveLines),
     resourceBlock(),
     { heading: '表', lines: ['ET 感情表', 'RT 霊紋消費の代償表'] },
-    {
-      heading: 'バフ操作',
-      lines: [...SELF_BUFF_EXAMPLE_LINES, '&*- バフをすべて外す', '', ...TARGET_BUFF_EXAMPLE_LINES],
-    },
+    { heading: 'バフ操作', lines: [...BUFF_EXAMPLE_LINES] },
     activeBlock(attacks),
     ...(talentRows.length > 0 ? [talentBlock(talentRows)] : []),
   ];

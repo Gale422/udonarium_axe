@@ -120,6 +120,8 @@ export interface KamigakariProfile {
 /** 神我狩のキャラクター */
 export interface KamigakariCharacter {
   readonly name: string;
+  /** チャットの色（`#rgb` か `#rrggbb`）。ないときは空 */
+  readonly color: string;
   readonly life: number | null;
   readonly initiative: number | null;
   readonly movement: number | null;

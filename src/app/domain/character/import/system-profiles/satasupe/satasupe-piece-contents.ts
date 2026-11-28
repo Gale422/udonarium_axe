@@ -2,7 +2,7 @@
  * サタスペのコマの中身の組み立て。
  *
  * サタスペのキャラクターから物の置き場と武器の表の行を決め、欄の案とパレットの案で、専用の取り込みのコマの中身
- * （コマの名前・ダイスボット・欄・パレット）を決める。
+ * （コマの名前・チャットの色・ダイスボット・欄・パレット）を決める。
  * 欄と、パレットの見出しのかたまりと、それぞれの中の見出しは、サタスペの並びの設定の順に並べる。
  * どのサイトから来たキャラクターかは知らない。
  */
@@ -30,7 +30,7 @@ export function satasupePieceContentsOf(character: SatasupeCharacter): Dedicated
 }
 
 /**
- * サタスペのキャラクターから物の置き場と武器の表の行を 1 回だけ決め、並べる前のコマの中身を作る。発言の色は付けない。
+ * サタスペのキャラクターから物の置き場と武器の表の行を 1 回だけ決め、並べる前のコマの中身を作る。
  *
  * @param character サタスペのキャラクター
  * @returns 並べる前のコマの中身
@@ -40,7 +40,7 @@ export function satasupeUnorderedPieceContentsOf(character: SatasupeCharacter): 
   const weaponRows = weaponRowsOf(character.weapons);
   return {
     name: character.name,
-    color: '',
+    color: character.color,
     dicebot: SATASUPE_DICEBOT,
     sections: layoutSatasupeSheet(character, plan, weaponRows),
     paletteBlocks: satasupePaletteBlocksOf(weaponRows),

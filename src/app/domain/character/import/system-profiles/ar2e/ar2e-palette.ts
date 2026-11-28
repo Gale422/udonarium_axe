@@ -7,6 +7,7 @@
 import {
   AxeBuffEnding,
   AxeBuffTiming,
+  buffExampleLinesWith,
   damageOverTimeDebuffCommand,
   debuffCommand,
   markedName,
@@ -15,8 +16,6 @@ import {
   referenceTo,
   removeBuffCommand,
   resourceCommand,
-  SELF_BUFF_EXAMPLE_LINES,
-  TARGET_BUFF_EXAMPLE_LINES,
 } from '@axe/domain/character/import/axe-notation';
 import {
   ASK_COMPARISON,
@@ -218,7 +217,8 @@ function resourceBlock(): PaletteBlock {
 
 /**
  * バフ操作の見出しのかたまりを作る。
- * バフの書き方の例の行、対象に付ける書き方の例の行、バッドステータスを付ける行、バッドステータスを外す行を、空の行で区切って並べる。
+ * まとめて外す行を、バッドステータスをすべて外す行と、バフとバッドステータスをすべて外す行にしたバフの書き方の例の行、
+ * バッドステータスを付ける行、バッドステータスを外す行を、空の行で区切って並べる。
  * 付ける行と外す行を交互にせず、かたまりで並べる。外す行は、時間で消えないバッドステータスの分だけ作る。
  *
  * @returns バフ操作の見出しのかたまり
@@ -228,11 +228,7 @@ function buffBlock(): PaletteBlock {
   return {
     heading: 'バフ操作',
     lines: [
-      ...SELF_BUFF_EXAMPLE_LINES,
-      '&*デバフ- バッドステータスをすべて外す',
-      '&*- バフとバッドステータスをすべて外す',
-      '',
-      ...TARGET_BUFF_EXAMPLE_LINES,
+      ...buffExampleLinesWith(['&*デバフ- バッドステータスをすべて外す', '&*- バフとバッドステータスをすべて外す']),
       '',
       ...AR2E_BAD_STATUSES.map(badStatusLine),
       '',
