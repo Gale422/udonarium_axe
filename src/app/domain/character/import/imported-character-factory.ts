@@ -7,6 +7,13 @@ import {
   ImportedSkillTable,
   ImportedStatus,
 } from '@axe/domain/character/import/imported-character';
+import {
+  appendImportedSubgroups,
+  createImportedExtendedElement,
+  withImportedFieldSettings,
+  withImportedGroupSettings,
+  withImportedSectionSettings,
+} from '@axe/domain/character/import/imported-field-attributes';
 import { ChatPalette } from '@axe/domain/chat/chat-palette';
 import { DEFAULT_CHAT_COLOR_CODES } from '@axe/domain/chat/constants';
 import {
@@ -152,16 +159,19 @@ export class ImportedCharacterFactory {
         [DataElementAttribute.ROLE]: DataElementRole.SECTION,
       });
       sectionElement.setAttribute('cs-colspan', '2');
+      withImportedSectionSettings(sectionElement, section.settings);
       character.detailDataElement!.appendChild(sectionElement);
 
       for (const group of section.groups) {
         const groupElement = DataElement.create(group.label, '', {
           [DataElementAttribute.ROLE]: DataElementRole.GROUP,
         });
+        withImportedGroupSettings(groupElement, group.settings);
         sectionElement.appendChild(groupElement);
         for (const field of group.fields) {
           groupElement.appendChild(ImportedCharacterFactory.createImportedField(field));
         }
+        appendImportedSubgroups(groupElement, group.groups, ImportedCharacterFactory.createImportedField);
       }
     }
   }
@@ -188,6 +198,7 @@ export class ImportedCharacterFactory {
   }
 
   private static createImportedField(field: ImportedField): DataElement {
+    if (field.extendedType) return createImportedExtendedElement(field, field.extendedType);
     const attributes: Record<string, string | number> = {
       [DataElementAttribute.ROLE]: DataElementRole.FIELD,
     };
@@ -199,7 +210,7 @@ export class ImportedCharacterFactory {
     } else {
       attributes[DataElementAttribute.FIELD_TYPE] = DataElementFieldType.TEXT;
     }
-    return DataElement.create(field.label, field.value, attributes);
+    return withImportedFieldSettings(DataElement.create(field.label, field.value, attributes), field.settings);
   }
 
   private static appendChatPalette(character: GameCharacter, imported: ImportedCharacter): void {
