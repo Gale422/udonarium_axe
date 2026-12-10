@@ -78,7 +78,7 @@ describe('取り込むシート（神我狩の仕様書「取り込むシート�
    */
   const recognitionAndImportOf = (data: SheetData) => {
     const imported = parseImportedCharacterJson(data);
-    // フォーク元の汎用の取り込みもダイスボットを神我狩にするので、神我狩の取り込みを通ったかはパレットで見る
+    // フォーク元の取り込みもダイスボットを神我狩にするので、神我狩の取り込みを通ったかはパレットで見る
     const hasOwnLine = withImportedPiece(data, (piece) => paletteLinesOf(piece).includes(KAMIGAKARI_ONLY_LINE));
     return [recognizes(data), [imported?.sourceFormat, imported?.dicebot, hasOwnLine]];
   };
