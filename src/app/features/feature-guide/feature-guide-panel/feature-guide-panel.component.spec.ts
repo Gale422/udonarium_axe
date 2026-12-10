@@ -138,11 +138,11 @@ describe('FeatureGuidePanelComponent', () => {
     await openAs(PeerRole.Player);
     const link = cardOf('range').querySelector<HTMLAnchorElement>('[data-testid="feature-guide-manual"]')!;
 
-    expect(link.getAttribute('href')).toBe('https://xelltis.github.io/udonarium_axe/manual/range');
+    expect(link.getAttribute('href')).toBe('/docs/manual/range');
     expect(link.target).toBe('_blank');
     expect(
       cardOf('startRoom').querySelector<HTMLAnchorElement>('[data-testid="feature-guide-manual"]')!.getAttribute('href')
-    ).toBe('https://xelltis.github.io/udonarium_axe/manual/save-load#start-room');
+    ).toBe('/docs/manual/save-load#start-room');
   });
 
   it('turns to an entry it is asked for, past whatever search, section or panel was hiding it', async () => {
