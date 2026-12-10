@@ -78,7 +78,8 @@ export class CharacterImportService {
     }
 
     await loadLabelMaps();
-    const imported = parseImportedCharacterJson(json, plan.kind === 'jsonp' ? plan.system : undefined);
+    const fetchedUrl = plan.kind === 'json' ? undefined : plan.url;
+    const imported = parseImportedCharacterJson(json, plan.kind === 'jsonp' ? plan.system : undefined, fetchedUrl);
     if (!imported) {
       return {
         character: null,

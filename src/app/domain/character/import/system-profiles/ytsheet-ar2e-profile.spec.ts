@@ -1,4 +1,3 @@
-import { parseImportedCharacterJson } from '@axe/domain/character/import/character-import-format';
 import { ImportedCharacter, ImportedSection } from '@axe/domain/character/import/imported-character';
 import { ImportedCharacterFactory } from '@axe/domain/character/import/imported-character-factory';
 import {
@@ -138,7 +137,7 @@ describe('buildYtsheetAr2eCharacter', () => {
 
   it('is what a pasted sheet of that system becomes, carrying the name, the colour and the notes as the general reading does', () => {
     const general = parseYtsheetCharacter(ar2e)!;
-    const result = parseImportedCharacterJson(ar2e)!;
+    const result = buildYtsheetAr2eCharacter(ar2e)!;
     expect(result.sourceFormat).toBe('ytsheet');
     expect(result.dicebot).toBe('Arianrhod');
     expect(result.name).toBe('ミナ');
