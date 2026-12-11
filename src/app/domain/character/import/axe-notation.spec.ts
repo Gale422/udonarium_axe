@@ -10,6 +10,7 @@ import {
   markedName,
   maxPathReferenceTo,
   paletteHeadingLine,
+  paletteSubheadingLine,
   paletteVariableLine,
   pathReferenceTo,
   referenceTo,
@@ -17,6 +18,7 @@ import {
   resourceCommand,
   TARGET_NUMBER,
 } from '@axe/domain/character/import/axe-notation';
+import { paletteWords } from '@axe/domain/character/import/imported-character';
 import { paletteVariableSite } from '@axe/domain/chat/chat-palette';
 import { readReferenceName } from '@axe/domain/chat/chat-reference';
 import { DataElement } from '@axe/domain/data/data-element';
@@ -56,6 +58,10 @@ describe('アックスのパレットの書き方（仕様書「取り込んだ�
     expect(paletteHeadingLine('判定')).toBe('//--- 判定');
   });
 
+  it('小見出しの行', () => {
+    expect(paletteSubheadingLine('【開始】')).toBe('■【開始】');
+  });
+
   it.each([
     { change: '-D6', amount: 'D6' },
     { change: '-2D6', amount: '2D6' },
@@ -84,6 +90,14 @@ describe('アックスのパレットの書き方（仕様書「取り込んだ�
 
   it('名前の囲みは ≪≫', () => {
     expect(markedName('ヒール')).toBe('≪ヒール≫');
+  });
+
+  it('囲む名前は、アックスの取り込みがパレットの行に書く名前と同じ形にする', () => {
+    const written = ' 試しの{技}\n\t弐 ';
+    const marked = markedName(written);
+    expect(marked).toBe(`≪${paletteWords(written)}≫`);
+    // 期待値をフォーク元の部品で作るので、書かれたままの名前とは違う形になることも見張る
+    expect(marked).not.toBe(`≪${written}≫`);
   });
 
   it('バッドステータスのバフは、効果を空にし、デバフの区分を付ける', () => {

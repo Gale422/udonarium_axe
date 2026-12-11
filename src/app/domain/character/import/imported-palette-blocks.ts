@@ -5,7 +5,7 @@
  * 比べる相手の 2 組（`?` と `{目標値}`）ごとの、見出しの名前、比べる値、式に書く相手の値を持つ。
  * ゲームのルール、振り方、比べ方の記号は持たない。
  */
-import { paletteHeadingLine, TARGET_NUMBER } from '@axe/domain/character/import/axe-notation';
+import { paletteHeadingLine, paletteSubheadingLine, TARGET_NUMBER } from '@axe/domain/character/import/axe-notation';
 
 /**
  * パレットの見出しのかたまり。見出しの行の下に行を並べ、その下に中の見出しのかたまりを並べる。
@@ -18,8 +18,9 @@ export interface PaletteBlock {
   readonly groups?: readonly PaletteGroup[];
 }
 
-/** パレットの見出しのかたまりの中の見出しのかたまり。見出しの行の下に行を並べる。中に見出しのかたまりを持たない */
+/** パレットの見出しのかたまりの中の見出しのかたまり。小見出しの行の下に行を並べる。中に見出しのかたまりを持たない */
 export interface PaletteGroup {
+  /** 見出しの名前。`■` と空白のほかの字を含む名前 */
   readonly heading: string;
   readonly lines: readonly string[];
 }
@@ -49,7 +50,7 @@ export const TARGET_NUMBER_COMPARISON: Comparison = {
 
 /**
  * 見出しのかたまりを並べて、パレットの文にする。かたまりごとに、見出しの行の下に行を並べ、その下に、
- * 中の見出しのかたまりを、見出しの行の下に行を並べて続ける。かたまりの間と、中の見出しのかたまりの間は、空の行で区切る。
+ * 中の見出しのかたまりを、小見出しの行の下に行を並べて続ける。かたまりの間と、中の見出しのかたまりの間は、空の行で区切る。
  *
  * @param blocks 見出しのかたまり（並べる順）
  * @returns パレットの文
@@ -67,13 +68,13 @@ export function paletteTextOf(blocks: readonly PaletteBlock[]): string {
 }
 
 /**
- * 見出しのかたまりの中の見出しのかたまりを、見出しの行の下に行を並べた文にする。
+ * 見出しのかたまりの中の見出しのかたまりを、小見出しの行の下に行を並べた文にする。
  *
  * @param group 中の見出しのかたまり
  * @returns 中の見出しのかたまりの文
  */
 function groupTextOf(group: PaletteGroup): string {
-  return [paletteHeadingLine(group.heading), ...group.lines].join('\n');
+  return [paletteSubheadingLine(group.heading), ...group.lines].join('\n');
 }
 
 /**

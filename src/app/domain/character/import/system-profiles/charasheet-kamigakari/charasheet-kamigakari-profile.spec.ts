@@ -7,7 +7,6 @@ import { parseImportedCharacterJson } from '@axe/domain/character/import/charact
 import { CHARASHEET_KAMIGAKARI_IMPORT } from '@axe/domain/character/import/system-profiles/charasheet-kamigakari/charasheet-kamigakari-profile';
 import { KAMIGAKARI_PALETTE_ORDER } from '@axe/domain/character/import/system-profiles/kamigakari/kamigakari-piece-order';
 import { heldWithinBounds } from '@axe/domain/character/status-accessor';
-import { paletteRowsOf } from '@axe/domain/chat/palette-rows';
 import { DataElementAttribute, DataElementFieldType } from '@axe/domain/data/data-element';
 import { evaluateCalcElement } from '@axe/domain/data/data-element-calc-env';
 import { drawsAsTable } from '@axe/domain/data/table-layout';
@@ -33,7 +32,7 @@ import {
   withFixedDice,
   withImportedPiece,
 } from '@axe/testing/sheet-import/imported-piece';
-import { blockTextsOf } from '@axe/testing/sheet-import/palette-block-texts';
+import { blockRowsOf, blockTextsOf } from '@axe/testing/sheet-import/palette-block-texts';
 import { SheetData, withoutKeys, withTable, withValues } from '@axe/testing/sheet-import/sheet-changes';
 import { TEST_PROVIDERS } from '@axe/testing/test-providers';
 import GameSystemClass from 'bcdice/lib/game_system';
@@ -789,11 +788,11 @@ describe('チャットパレット（神我狩の仕様書「チャットパレ�
       ],
       params: ['《刀》/改'],
     },
-    // 全角の空白は、半角にせずに残す
+    // 全角の空白は、参照の中では半角にせずに残し、≪≫ の中ではアックスの取り込みが行に書く名前の形になる
     {
       expected: [
-        '2D6+{武器/試しの　刀/命中値}>=? 命中判定≪試しの　刀≫',
-        'C(*+{武器/試しの　刀/ダメージ値}) 物理ダメージ≪試しの　刀≫',
+        '2D6+{武器/試しの　刀/命中値}>=? 命中判定≪試しの 刀≫',
+        'C(*+{武器/試しの　刀/ダメージ値}) 物理ダメージ≪試しの 刀≫',
       ],
       params: ['試しの　刀'],
     },
@@ -1013,10 +1012,8 @@ describe('神我狩の特性とタレントの説明の行を送った文（仕�
    * @throws {TypeError} コマにチャットパレットがないとき
    */
   const blockLinesOf = (piece: GameCharacter, heading: string): string[] => {
-    const blocks = blockTextsOf(piece.chatPalette!.getPalette().join('\n'), PALETTE_HEADINGS);
-    return paletteRowsOf((blocks[heading] ?? '').split('\n'))
-      .filter((row) => row.kind === 'command')
-      .map((row) => row.text);
+    const blocks = blockRowsOf(piece.chatPalette!.getPalette().join('\n'), PALETTE_HEADINGS);
+    return (blocks[heading] ?? []).filter((row) => row.kind === 'command').map((row) => row.text);
   };
 
   /**

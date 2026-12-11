@@ -514,9 +514,9 @@ describe('命中判定の行（サタスペの仕様書「命中判定の行」�
 
   it.each<{ expected: string[]; params: [string] }>([
     { expected: namedHitLinesOf('{武器/《銃》/命中}', '≪《銃》≫'), params: ['《銃》'] },
-    { expected: namedHitLinesOf('{武器/ a /命中}', '≪ a ≫'), params: [' a '] },
+    { expected: namedHitLinesOf('{武器/ a /命中}', '≪a≫'), params: [' a '] },
   ])(
-    'グループの名前が $params なら、命中の参照の中も印の中も名前は書かれたまま（間違えやすいケース）',
+    'グループの名前が $params なら、命中の参照の中は書かれたままで、印の中はアックスの取り込みが行に書く名前の形（間違えやすいケース）',
     ({ expected, params }) => {
       const actual = namedWeaponLinesOf(...params);
       expect(actual).toEqual(expected);

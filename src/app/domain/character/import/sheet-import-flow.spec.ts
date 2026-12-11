@@ -86,7 +86,7 @@ describe('シートの取り込みの流れ（共通の仕様書「シートの�
   it('パレットの見出しと行に入るシートの名前も全角の文字を半角にした値で作る', () => {
     const sheet = fictionalSheet(withValues({ 技1: 'Ａ突き', 技1タイミング: '開始１' }));
     const lines = importedOf(sheet).commands.split('\n');
-    expect(lines).toContain('//--- 【開始1】');
+    expect(lines).toContain('■【開始1】');
     expect(lines).toContain('2D6+{体力} ≪A突き≫');
   });
 
@@ -100,10 +100,10 @@ describe('シートの取り込みの流れ（共通の仕様書「シートの�
         '2D6+{体力}',
         '',
         '//--- 技',
-        '//--- 【開始】',
+        '■【開始】',
         '2D6+{体力} ≪試しの構え≫',
         '',
-        '//--- 【終了】',
+        '■【終了】',
         '2D6+{体力} ≪試しの突き≫',
         '',
         '//--- 変数',

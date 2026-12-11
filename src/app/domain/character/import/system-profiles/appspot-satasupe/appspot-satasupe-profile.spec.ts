@@ -474,7 +474,7 @@ describe('チャットパレット（サタスペの仕様書「チャットパ�
     });
   });
 
-  it('全角の空白は、半角にせずに残す', () => {
+  it('全角の空白は、欄の名前と参照の中と射程では半角にせずに残し、≪≫ の中ではアックスの取り込みが行に書く名前の形になる', () => {
     const sheet = satasupeSheet(
       withValueAt('weapons', [
         { place: null, name: '試しの　銃', aim: '7', damage: null, range: '射　撃', notes: null },
@@ -483,7 +483,7 @@ describe('チャットパレット（サタスペの仕様書「チャットパ�
     withImportedPiece(sheet, (other) => {
       expect(elementOf(other, '武器').children.map((child) => child.name)).toEqual(['試しの　銃']);
       expect(paletteLinesOf(other)).toContain(
-        '({攻撃力}{重傷}+0)R>={武器/試しの　銃/命中}[,{ファンブル率},13] ≪試しの　銃≫命中判定（射　撃）'
+        '({攻撃力}{重傷}+0)R>={武器/試しの　銃/命中}[,{ファンブル率},13] ≪試しの 銃≫命中判定（射　撃）'
       );
     });
   });
