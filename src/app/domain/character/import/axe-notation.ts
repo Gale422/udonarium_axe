@@ -1,9 +1,10 @@
 /**
  * アックスの書き方。
  *
- * アックスが読む書き方。参照、リソース操作とバフの操作、パレットの見出しと変数の行、計算の欄の式の形と、
+ * アックスが読む書き方。参照、リソース操作とバフの操作、パレットの見出しと小見出しと変数の行、計算の欄の式の形と、
  * バフの書き方の例の行を作る。ゲームのルールは持たない。
  */
+import { paletteWords } from '@axe/domain/character/import/imported-character';
 import { TARGET_NUMBER_REFERENCE } from '@axe/domain/chat/target-number';
 
 /**
@@ -84,6 +85,16 @@ export function paletteHeadingLine(title: string): string {
 }
 
 /**
+ * パレットの小見出しの行 `■小見出し` を作る。
+ *
+ * @param title 小見出し。`■` と空白のほかの字を含む名前
+ * @returns 小見出しの行
+ */
+export function paletteSubheadingLine(title: string): string {
+  return `■${title}`;
+}
+
+/**
  * 印を付けないリソース操作 `:名前変化` を作る。値は項目の下限と最大値の設定のとおりに止まる。
  *
  * @param name 操作するリソースの、参照で読める名前
@@ -108,14 +119,14 @@ export function clampedResourceCommand(name: string, change: string): string {
 }
 
 /**
- * 名前を `≪名前≫` で囲む。
+ * 名前を、アックスの取り込みがパレットの行に書く名前の形にして、`≪名前≫` で囲む。
  *
- * @param name 名前（書かれたまま）
- * @returns 囲んだ名前
+ * @param name 名前
+ * @returns パレットの 1 行に書ける、囲んだ名前
  */
 export function markedName(name: string): string {
   // 《》で囲むと、同じ名前の演出がアックスで出るので、演出の印とぶつからない ≪≫ を使う
-  return `≪${name}≫`;
+  return `≪${paletteWords(name)}≫`;
 }
 
 /** アックスのバフの、残りが減って消えるタイミング */
