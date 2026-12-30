@@ -4,6 +4,7 @@ import { isCharasheetCharacter } from '@axe/domain/character/import/charasheet-c
 import { ImportedCharacter } from '@axe/domain/character/import/imported-character';
 import { parseAppspotCharacterForSystem } from '@axe/domain/character/import/system-profiles/appspot-profiles';
 import { parseCharasheetCharacterForSystem } from '@axe/domain/character/import/system-profiles/charasheet-profiles';
+import { parseSheetImport } from '@axe/domain/character/import/system-profiles/sheet-import-dispatch';
 import { parseYtsheetCharacterForSystem } from '@axe/domain/character/import/system-profiles/ytsheet-profiles';
 
 /**
@@ -14,8 +15,10 @@ import { parseYtsheetCharacterForSystem } from '@axe/domain/character/import/sys
  * The sheet-building services put out the format of the other tool, so this one dispatcher
  * covers a great many of them.
  */
-export function parseImportedCharacterJson(json: unknown, systemHint?: string): ImportedCharacter | null {
+export function parseImportedCharacterJson(json: unknown, systemHint?: string, url?: string): ImportedCharacter | null {
   if (isCcfoliaCharacter(json)) return parseCcfoliaCharacter(json);
+  const dedicated = parseSheetImport(json, url);
+  if (dedicated) return dedicated;
   if (isCharasheetCharacter(json)) return parseCharasheetCharacterForSystem(json);
   if (isAppspotCharacter(json)) return parseAppspotCharacterForSystem(json, systemHint);
   return parseYtsheetCharacterForSystem(json);

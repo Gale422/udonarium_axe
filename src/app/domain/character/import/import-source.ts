@@ -1,6 +1,8 @@
+import { tsuduriDataUrlOf } from '@axe/domain/character/import/tsuduri-address';
+
 export type ImportFetchPlan =
   | { kind: 'json' }
-  | { kind: 'fetch'; service: 'charasheet' | 'ytsheet'; url: string }
+  | { kind: 'fetch'; service: 'charasheet' | 'ytsheet' | 'tsuduri'; url: string }
   | { kind: 'jsonp'; service: 'appspot'; url: string; callbackParam: string; system: string }
   | { kind: 'unsupported'; service: 'charaxiv' | 'unknown' };
 
@@ -72,6 +74,9 @@ export function detectImportFetchPlan(text: string): ImportFetchPlan {
   }
 
   if (CHARAXIV_HOSTS.includes(host)) return { kind: 'unsupported', service: 'charaxiv' };
+
+  const tsuduriUrl = tsuduriDataUrlOf(url);
+  if (tsuduriUrl) return { kind: 'fetch', service: 'tsuduri', url: tsuduriUrl };
 
   return { kind: 'unsupported', service: 'unknown' };
 }

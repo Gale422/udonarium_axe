@@ -7,6 +7,11 @@ import {
   ImportedSkillTable,
   ImportedStatus,
 } from '@axe/domain/character/import/imported-character';
+import {
+  createImportedExtendedElement,
+  extendImportedGroup,
+  importedSettingAttributesOf,
+} from '@axe/domain/character/import/imported-field-attributes';
 import { ChatPalette, paletteVariableSite } from '@axe/domain/chat/chat-palette';
 import { CHARACTER_REFERENCE, readReferenceName } from '@axe/domain/chat/chat-reference';
 import { DEFAULT_CHAT_COLOR_CODES } from '@axe/domain/chat/constants';
@@ -174,6 +179,7 @@ export class ImportedCharacterFactory {
         for (const field of group.fields) {
           groupElement.appendChild(ImportedCharacterFactory.createImportedField(field));
         }
+        extendImportedGroup(groupElement, group, ImportedCharacterFactory.createImportedField);
         // A row of a table needs a cell to be one, and a single row without any keeps the rest from being a table.
         if (section.table && group.fields.length === 0 && columns.size > 0) {
           const [column] = columns;
@@ -208,6 +214,7 @@ export class ImportedCharacterFactory {
   }
 
   private static createImportedField(field: ImportedField): DataElement {
+    if (field.extendedType) return createImportedExtendedElement(field, field.extendedType);
     const attributes: Record<string, string | number> = {
       [DataElementAttribute.ROLE]: DataElementRole.FIELD,
     };
@@ -222,6 +229,7 @@ export class ImportedCharacterFactory {
     } else {
       attributes[DataElementAttribute.FIELD_TYPE] = DataElementFieldType.TEXT;
     }
+    Object.assign(attributes, importedSettingAttributesOf(field.settings));
     return DataElement.create(field.label, field.value, attributes);
   }
 
@@ -229,6 +237,7 @@ export class ImportedCharacterFactory {
     const palette = new ChatPalette(`ChatPalette_${character.identifier}`);
     if (imported.dicebot.trim() !== '') palette.dicebot = imported.dicebot.trim();
     palette.setPalette(ImportedCharacterFactory.settleReferences(character, imported.commands.trim()));
+    if (imported.keepsReferences) palette.setPalette(imported.commands.trim());
     palette.initialize();
     character.appendChild(palette);
   }

@@ -81,7 +81,8 @@ export class CharacterImportService {
     }
 
     await loadSheetLayouts();
-    const imported = parseImportedCharacterJson(json, plan.kind === 'jsonp' ? plan.system : undefined);
+    const fetchedUrl = plan.kind === 'json' ? undefined : plan.url;
+    const imported = parseImportedCharacterJson(json, plan.kind === 'jsonp' ? plan.system : undefined, fetchedUrl);
     if (!imported) {
       return {
         character: null,
