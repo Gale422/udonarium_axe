@@ -1,3 +1,4 @@
+import { signedNumberOf } from '@axe/domain/tabletop/move/move-kind-shift';
 import { DEFAULT_MOVE_ROUNDING, MoveRounding, roundMoveCells } from '@axe/domain/tabletop/move/move-rounding';
 
 /**
@@ -26,12 +27,13 @@ export function parseMoveKinds(text: string): MoveKind[] {
     const parts = written.split(/[:：]/).map((part) => part.trim());
     if (parts.length < 2 || parts.length > 3) continue;
     const [name, factorText, capText = ''] = parts;
-    const factor = Number(factorText);
+    const shiftM = signedNumberOf(factorText);
+    const factor = shiftM === undefined ? Number(factorText) : 1;
     if (name.length < 1 || factorText.length < 1 || !Number.isFinite(factor) || factor <= 0) continue;
     const cap = capText.length > 0 ? Number(capText) : null;
     if (cap !== null && (!Number.isFinite(cap) || cap <= 0)) continue;
     if (kinds.some((kind) => kind.name === name)) continue;
-    kinds.push({ name, factor, capM: cap });
+    kinds.push({ name, factor, capM: cap, shiftM });
   }
   return kinds.length > 0 ? kinds : [PLAIN_MOVE_KIND];
 }
@@ -60,7 +62,7 @@ export function cellsByKind(
  * for a move measured along a line: its movement times the factor, held to the cap where there is one.
  */
 export function lengthByKind(kind: MoveKind, walk: number, metresPerCell: number): number {
-  const scaled = walk * kind.factor;
+  const scaled = walk * kind.factor + (kind.shiftM ? kind.shiftM / metresPerCell : 0);
   const capped = kind.capM !== null && metresPerCell > 0 ? Math.min(scaled, kind.capM / metresPerCell) : scaled;
   return Math.max(0, capped);
 }

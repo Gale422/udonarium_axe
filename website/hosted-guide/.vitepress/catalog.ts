@@ -39,6 +39,12 @@ export const FORK_PAGES: readonly ForkPage[] = [
     changes: `${MANUAL_PATH}character-import`,
   },
   {
+    group: '移動と戦闘',
+    text: '移動の種類での移動力の足し引き',
+    link: `${FORK_PAGES_PATH}move-kind`,
+    changes: `${MANUAL_PATH}move-range`,
+  },
+  {
     group: 'チャットとダイス',
     text: '発言の吹き出しの色',
     link: `${FORK_PAGES_PATH}chat-bubble-color`,
