@@ -2,7 +2,7 @@ import { ShortcutScope } from '@axe/domain/ui/keyboard-shortcuts';
 import { MenuAudience } from '@axe/domain/ui/menu-command';
 
 /** Where the manual is published, which every entry's page is read from. */
-export const MANUAL_URL = 'https://xelltis.github.io/udonarium_axe/manual/';
+export const MANUAL_URL = '/docs/manual/';
 
 /**
  * The scenes of play the features are gathered under, in the order they are listed. They are the
