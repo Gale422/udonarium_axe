@@ -26,8 +26,8 @@ describe('the scripts the unit tests go by', () => {
     expect(readFileSync('tsconfig.typecheck-app.json', 'utf8')).toContain('"extends": "./tsconfig.app.json"');
     expect(readFileSync('tsconfig.typecheck-spec.json', 'utf8')).toContain('"extends": "./tsconfig.spec.json"');
     const hooks = readFileSync('lefthook.yml', 'utf8');
-    expect(hooks.slice(hooks.indexOf('pre-push:'))).toContain('run: npm run typecheck\n');
-    expect(readFileSync('.github/workflows/ci.yml', 'utf8')).toContain('run: npm run typecheck\n');
+    expect(hooks.slice(hooks.indexOf('pre-push:'))).toMatch(/run: npm run typecheck\r?\n/);
+    expect(readFileSync('.github/workflows/ci.yml', 'utf8')).toMatch(/run: npm run typecheck\r?\n/);
   });
 
   it('throw away the types written down of what the app has no more, which the specs would be checked by', async () => {

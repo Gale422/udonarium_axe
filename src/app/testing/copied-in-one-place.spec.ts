@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join } from 'node:path/posix';
 
 function sourcesUnder(directory: string): string[] {
   return readdirSync(directory).flatMap((entry) => {

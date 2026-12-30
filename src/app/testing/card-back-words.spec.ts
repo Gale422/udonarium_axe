@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join } from 'node:path/posix';
 
 /** Every source file and template of the app, specs left out. */
 function sourcesIn(directory: string): string[] {
