@@ -34,6 +34,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 
+import { runVitestDirectly } from '../custom-scripts/vitest-direct.mjs';
 import { kindOfChange, pushedChanges } from './change-reach.mjs';
 import { importedFrom, resolveSpecifier, RuntimeImports, sourcesUnder } from './runtime-imports.mjs';
 import { fitsCommandLine, specsNaming, specsReadingDisk, TEST_BED_PROVIDERS } from './vitest-reach.mjs';
@@ -71,6 +72,8 @@ function runnerInputs() {
 }
 
 function run(specs) {
+  const status = runVitestDirectly(specs);
+  if (status !== null) process.exit(status);
   let args = specs;
   if (!fitsCommandLine(specs, process.platform)) {
     console.log(`[vitest-related] ${specs.length} specs are more than the command line takes; running every spec`);

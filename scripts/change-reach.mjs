@@ -16,6 +16,8 @@ import { existsSync } from 'node:fs';
 const APART = [
   /^docs\//,
   /^website\//,
+  /^custom-docs\//,
+  /^custom-scripts\//,
   /^\.github\//,
   /^\.vscode\//,
   /^\.claude\//,
