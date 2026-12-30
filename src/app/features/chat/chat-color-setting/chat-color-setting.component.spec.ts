@@ -141,6 +141,8 @@ describe('ChatColorSettingComponent', () => {
       PeerCursor.createMyCursor().name = 'Somebody';
       const scoped = TestBed.createComponent(ChatColorSettingComponent).componentInstance;
       scoped.myPeer.chatColorCode[0] = '#000000';
+      scoped.clearBubble(0, 'light');
+      scoped.clearBubble(0, 'dark');
 
       expect(autoChatBubble('#000000', 'dark', 62)).not.toBe(autoChatBubble('#000000', 'dark'));
       expect(autoChatBubble('#000000', 'light', 40)).not.toBe(autoChatBubble('#000000', 'light'));
@@ -180,7 +182,7 @@ describe('ChatColorSettingComponent', () => {
       component.changeBubble('#333333', 0, 'light');
 
       expect(character.chatColorCode[0]).toBe('#111111');
-      expect(character.chatBubbleLight[0] ?? '').toBe('');
+      expect(character.chatBubbleLight[0]).toBe('#ffffff');
       expect(closed).toHaveBeenCalled();
       vi.restoreAllMocks();
     });
